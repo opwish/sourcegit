@@ -6,6 +6,7 @@
       <Color x:Key="Color.WindowBorder">#FF999999</Color>
       <Color x:Key="Color.TitleBar">#FFF2F0F0</Color>
       <Color x:Key="Color.ToolBar">#FFF0F3F5</Color>
+      <Color x:Key="Color.VerticalTab.SelectedBG">#FFD6E6F5</Color>
       <Color x:Key="Color.Popup">#FFFAFAFA</Color>
       <Color x:Key="Color.PopupBorder">#FFFFFFFF</Color>
       <Color x:Key="Color.Contents">#FFFFFFFF</Color>
@@ -40,6 +41,7 @@
       <Color x:Key="Color.WindowBorder">#FF606060</Color>
       <Color x:Key="Color.TitleBar">#FF1F1F1F</Color>
       <Color x:Key="Color.ToolBar">#FF2F2F2F</Color>
+      <Color x:Key="Color.VerticalTab.SelectedBG">#FF334D66</Color>
       <Color x:Key="Color.Popup">#FF2B2B2B</Color>
       <Color x:Key="Color.PopupBorder">#FF393939</Color>
       <Color x:Key="Color.Contents">#FF1C1C1C</Color>
@@ -74,6 +76,7 @@
   <SolidColorBrush x:Key="Brush.WindowBorder" Color="{DynamicResource Color.WindowBorder}"/>
   <SolidColorBrush x:Key="Brush.TitleBar" Color="{DynamicResource Color.TitleBar}"/>
   <SolidColorBrush x:Key="Brush.ToolBar" Color="{DynamicResource Color.ToolBar}"/>
+  <SolidColorBrush x:Key="Brush.VerticalTab.SelectedBG" Color="{DynamicResource Color.VerticalTab.SelectedBG}"/>
   <SolidColorBrush x:Key="Brush.Popup" Color="{DynamicResource Color.Popup}"/>
   <SolidColorBrush x:Key="Brush.PopupBorder" Color="{DynamicResource Color.PopupBorder}"/>
   <SolidColorBrush x:Key="Brush.Contents" Color="{DynamicResource Color.Contents}"/>
