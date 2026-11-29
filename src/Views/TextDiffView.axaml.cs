@@ -1028,6 +1028,9 @@ namespace SourceGit.Views
             if (vm.Option.IsLocalChange && !vm.Option.IsUnstaged)
                 return false;
 
+            if (!vm.Option.IsLocalChange && !vm.Option.IsWorktreeCompare)
+                return false;
+
             if (!TryGetSelectedPatchRange(out var startIdx, out var endIdx, out var isCombined, out var isOldSide))
                 return false;
 
@@ -1714,7 +1717,7 @@ namespace SourceGit.Views
                 if (requireUnstaged != vm.Option.IsUnstaged)
                     return false;
             }
-            else if (!revert)
+            else if (!revert || !vm.Option.IsWorktreeCompare)
             {
                 return false;
             }
@@ -1787,6 +1790,9 @@ namespace SourceGit.Views
                 return false;
 
             if (vm.Option.IsLocalChange && !vm.Option.IsUnstaged)
+                return false;
+
+            if (!vm.Option.IsLocalChange && !vm.Option.IsWorktreeCompare)
                 return false;
 
             return await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");

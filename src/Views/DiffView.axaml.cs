@@ -82,10 +82,10 @@ namespace SourceGit.Views
                 vm.CheckSettings();
         }
 
-        private async void OnDiscardFile(object sender, RoutedEventArgs e)
+        private void OnDiscardFile(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.DiffContext { CanDiscardFile: true } vm)
-                await vm.DiscardFileAsync();
+                vm.DiscardFile();
 
             e.Handled = true;
         }

@@ -539,48 +539,12 @@ namespace SourceGit.ViewModels
             }, token);
         }
 
-        private async Task<bool> RevertFileAsync(Models.Commit commit, Models.Change change)
-        {
-            if (commit == null || change == null)
-                return false;
-
-            var rs = await new Commands.QueryCommitFilePatch(_repo.FullPath, commit.SHA, change.Path)
-                .ReadAsync().ConfigureAwait(false);
-            if (!rs.IsSuccess || string.IsNullOrEmpty(rs.StdOut))
-                return false;
-
-            var tmpFile = Path.GetTempFileName();
-            try
-            {
-                await File.WriteAllTextAsync(tmpFile, rs.StdOut).ConfigureAwait(false);
-
-                using var lockWatcher = _repo.LockWatcher();
-                var applied = await new Commands.Apply(_repo.FullPath, tmpFile, true, "nowarn", "--reverse")
-                    .ExecAsync().ConfigureAwait(false);
-                if (applied)
-                    _repo.MarkWorkingCopyDirtyManually();
-
-                return applied;
-            }
-            finally
-            {
-                File.Delete(tmpFile);
-            }
-        }
-
         private void UpdateDetails()
         {
             if (ActiveTabIndex == 1 && _changeSelection is { Count: 1, HasFolder: false })
-            {
-                var commit = _commit;
-                var change = _changeSelection.Changes[0];
-                DiffContext = new DiffContext(_repo.FullPath, new Models.DiffOption(commit, change), _diffContext,
-                    change, null, () => RevertFileAsync(commit, change));
-            }
+                DiffContext = new DiffContext(_repo.FullPath, new Models.DiffOption(_commit, _changeSelection.Changes[0]), _diffContext);
             else
-            {
                 DiffContext = null;
-            }
         }
 
         private async Task<Models.InlineElementCollector> ParseInlinesInMessageAsync(string message)

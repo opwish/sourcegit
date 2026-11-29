@@ -73,9 +73,17 @@ namespace SourceGit.ViewModels
                 if (SetProperty(ref _changeSelection, value))
                 {
                     if (value is { Count: 1, HasFolder: false })
-                        DiffContext = new DiffContext(_repo.FullPath, new Models.DiffOption(GetSHA(_startPoint), GetSHA(_endPoint), value.Changes[0]), _diffContext);
+                    {
+                        var change = value.Changes[0];
+                        Action<Models.Change> discardFile = _endPoint is Models.Null ? DiscardFile : null;
+                        DiffContext = new DiffContext(_repo.FullPath,
+                            new Models.DiffOption(GetSHA(_startPoint), GetSHA(_endPoint), change),
+                            _diffContext, change, discardFile);
+                    }
                     else
+                    {
                         DiffContext = null;
+                    }
                 }
             }
         }
@@ -130,6 +138,12 @@ namespace SourceGit.ViewModels
         {
             var opt = new Models.DiffOption(GetSHA(_startPoint), GetSHA(_endPoint), change);
             new Commands.DiffTool(_repo.FullPath, opt).Open();
+        }
+
+        private void DiscardFile(Models.Change change)
+        {
+            if (change != null)
+                _repo.WorkingCopy.Discard(new List<Models.Change> { change }, null);
         }
 
         public void NavigateTo(string commitSHA)
