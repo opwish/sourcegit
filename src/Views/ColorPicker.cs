@@ -21,38 +21,38 @@ namespace SourceGit.Views
             set => SetAndRaise(ValueProperty, ref _value, value);
         }
 
-        // Three rows of soft, low-saturation colors spanning rose -> apricot -> sand -> sage -> teal -> slate -> lavender -> mauve.
+        // Three rows of vivid, high-saturation colors spanning red -> orange -> yellow -> green -> cyan -> blue -> purple -> pink.
         private static readonly Color[,] COLOR_TABLE = new[,]
         {
             {
-                Color.FromArgb(255, 197, 138, 138), /* #C58A8A */
-                Color.FromArgb(255, 199, 155, 114), /* #C79B72 */
-                Color.FromArgb(255, 194, 178, 121), /* #C2B279 */
-                Color.FromArgb(255, 134, 169, 145), /* #86A991 */
-                Color.FromArgb(255, 118, 165, 165), /* #76A5A5 */
-                Color.FromArgb(255, 120, 147, 181), /* #7893B5 */
-                Color.FromArgb(255, 156, 138, 181), /* #9C8AB5 */
-                Color.FromArgb(255, 181, 135, 163), /* #B587A3 */
+                Color.FromArgb(255, 255,  59,  48), /* #FF3B30 */
+                Color.FromArgb(255, 255, 149,   0), /* #FF9500 */
+                Color.FromArgb(255, 255, 204,   0), /* #FFCC00 */
+                Color.FromArgb(255,  52, 199,  89), /* #34C759 */
+                Color.FromArgb(255,   0, 199, 190), /* #00C7BE */
+                Color.FromArgb(255,   0, 120, 215), /* #0078D7 */
+                Color.FromArgb(255, 175,  82, 222), /* #AF52DE */
+                Color.FromArgb(255, 255,  45,  85), /* #FF2D55 */
             },
             {
-                Color.FromArgb(255, 169, 111, 111), /* #A96F6F */
-                Color.FromArgb(255, 169, 130,  95), /* #A9825F */
-                Color.FromArgb(255, 168, 149,  98), /* #A89562 */
-                Color.FromArgb(255, 107, 142, 118), /* #6B8E76 */
-                Color.FromArgb(255,  95, 137, 137), /* #5F8989 */
-                Color.FromArgb(255,  96, 125, 160), /* #607DA0 */
-                Color.FromArgb(255, 132, 115, 160), /* #8473A0 */
-                Color.FromArgb(255, 154, 116, 142), /* #9A748E */
+                Color.FromArgb(255, 215,   0,  21), /* #D70015 */
+                Color.FromArgb(255, 194, 106,   0), /* #C26A00 */
+                Color.FromArgb(255, 179, 134,   0), /* #B38600 */
+                Color.FromArgb(255,  36, 138,  61), /* #248A3D */
+                Color.FromArgb(255,   0, 138, 138), /* #008A8A */
+                Color.FromArgb(255,   0,  88, 204), /* #0058CC */
+                Color.FromArgb(255, 137,  68, 199), /* #8944C7 */
+                Color.FromArgb(255, 204,  14, 107), /* #CC0E6B */
             },
             {
-                Color.FromArgb(255, 131,  87,  87), /* #835757 */
-                Color.FromArgb(255, 130, 102,  72), /* #826648 */
-                Color.FromArgb(255, 127, 112,  71), /* #7F7047 */
-                Color.FromArgb(255,  82, 111,  92), /* #526F5C */
-                Color.FromArgb(255,  74, 106, 106), /* #4A6A6A */
-                Color.FromArgb(255,  74,  96, 124), /* #4A607C */
-                Color.FromArgb(255, 102,  89, 126), /* #66597E */
-                Color.FromArgb(255, 120,  91, 112), /* #785B70 */
+                Color.FromArgb(255, 140,  14,  28), /* #8C0E1C */
+                Color.FromArgb(255, 122,  66,   0), /* #7A4200 */
+                Color.FromArgb(255, 107,  81,   0), /* #6B5100 */
+                Color.FromArgb(255,  20,  92,  42), /* #145C2A */
+                Color.FromArgb(255,   0,  94,  99), /* #005E63 */
+                Color.FromArgb(255,   0,  62, 143), /* #003E8F */
+                Color.FromArgb(255,  91,  42, 140), /* #5B2A8C */
+                Color.FromArgb(255, 138,  10,  73), /* #8A0A49 */
             }
         };
 
