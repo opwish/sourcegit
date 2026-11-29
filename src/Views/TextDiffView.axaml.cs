@@ -685,7 +685,8 @@ namespace SourceGit.Views
 
         private void OnTextAreaSelectionChanged(object sender, EventArgs e)
         {
-            if (DataContext is not ViewModels.TextDiffContext { Option: { IsLocalChange: true } })
+            if (DataContext is not ViewModels.TextDiffContext ctx ||
+                !(ctx.Option.IsLocalChange || ctx.Option.IsWorktreeCompare))
                 return;
 
             var selection = TextArea.Selection;
@@ -702,24 +703,30 @@ namespace SourceGit.Views
 
             var menu = new ContextMenu();
 
-            if (DataContext is ViewModels.TextDiffContext { Data: { } diff, Option: { IsLocalChange: true } option } ctx &&
+            if (DataContext is ViewModels.TextDiffContext { Data: { } diff, Option: { } option } ctx &&
+                (option.IsLocalChange || option.IsWorktreeCompare) &&
                 TryGetSelectedPatchRange(out var startIdx, out var endIdx, out var isCombined, out var isOldSide))
             {
                 var patch = new Models.PatchGenerator(option, diff, startIdx, endIdx, isCombined, isOldSide);
                 if (patch.IsValid)
                 {
                     var chunk = new ViewModels.TextDiffSelectedChunk(0, 0, startIdx, endIdx, isCombined, isOldSide);
-                    if (option.IsUnstaged)
+                    if (option.IsLocalChange && option.IsUnstaged)
                     {
                         menu.Items.Add(CreateLineActionMenuItem("Diff.StageSelectedLines", "Icons.File.Add",
                             async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, false, "--cache --index")));
                         menu.Items.Add(CreateLineActionMenuItem("Diff.DiscardSelectedLines", "Icons.Undo",
                             async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, true, "--reverse")));
                     }
-                    else
+                    else if (option.IsLocalChange)
                     {
                         menu.Items.Add(CreateLineActionMenuItem("Diff.UnstageSelectedLines", "Icons.File.Remove",
                             async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, false, true, "--cache --index --reverse")));
+                    }
+                    else if (option.IsWorktreeCompare)
+                    {
+                        menu.Items.Add(CreateLineActionMenuItem("Diff.DiscardSelectedLines", "Icons.Undo",
+                            async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, true, "--reverse")));
                     }
                 }
             }
@@ -768,7 +775,8 @@ namespace SourceGit.Views
 
         private void OnTextViewPointerChanged(object sender, PointerEventArgs e)
         {
-            if (DataContext is not ViewModels.TextDiffContext { Option: { IsLocalChange: true } })
+            if (DataContext is not ViewModels.TextDiffContext ctx ||
+                !(ctx.Option.IsLocalChange || ctx.Option.IsWorktreeCompare))
                 return;
 
             if (sender is not TextView view)
@@ -811,7 +819,8 @@ namespace SourceGit.Views
 
         private void OnTextViewPointerWheelChanged(object sender, PointerWheelEventArgs e)
         {
-            if (DataContext is not ViewModels.TextDiffContext { Option: { IsLocalChange: true } })
+            if (DataContext is not ViewModels.TextDiffContext ctx ||
+                !(ctx.Option.IsLocalChange || ctx.Option.IsWorktreeCompare))
                 return;
 
             if (sender is not TextView view)
