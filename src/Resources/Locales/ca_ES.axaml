@@ -570,6 +570,9 @@
   <x:String x:Key="Text.Hunk.Discard" xml:space="preserve">Descarta</x:String>
   <x:String x:Key="Text.Hunk.Stage" xml:space="preserve">Prepara</x:String>
   <x:String x:Key="Text.Hunk.Unstage" xml:space="preserve">Fes «unstage»</x:String>
+  <x:String x:Key="Text.Diff.StageSelectedLines" xml:space="preserve">Stage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.UnstageSelectedLines" xml:space="preserve">Unstage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.DiscardSelectedLines" xml:space="preserve">Discard Selected Lines</x:String>
   <x:String x:Key="Text.Init" xml:space="preserve">Inicialitza el repositori</x:String>
   <x:String x:Key="Text.Init.CommandTip" xml:space="preserve">Voleu executar l'ordre `git init` en aquesta ruta?</x:String>
   <x:String x:Key="Text.Init.ErrorMessageTip" xml:space="preserve">No s'ha pogut obrir el repositori. Motiu:  </x:String>

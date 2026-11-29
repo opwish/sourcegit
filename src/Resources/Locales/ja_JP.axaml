@@ -560,6 +560,9 @@
   <x:String x:Key="Text.Hunk.Discard" xml:space="preserve">破棄</x:String>
   <x:String x:Key="Text.Hunk.Stage" xml:space="preserve">ステージに上げる</x:String>
   <x:String x:Key="Text.Hunk.Unstage" xml:space="preserve">ステージから降ろす</x:String>
+  <x:String x:Key="Text.Diff.StageSelectedLines" xml:space="preserve">Stage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.UnstageSelectedLines" xml:space="preserve">Unstage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.DiscardSelectedLines" xml:space="preserve">Discard Selected Lines</x:String>
   <x:String x:Key="Text.Init" xml:space="preserve">リポジトリを初期化</x:String>
   <x:String x:Key="Text.Init.CommandTip" xml:space="preserve">このパスで `git init` コマンドを実行しますか？</x:String>
   <x:String x:Key="Text.Init.ErrorMessageTip" xml:space="preserve">リポジトリを開けませんでした。理由:  </x:String>

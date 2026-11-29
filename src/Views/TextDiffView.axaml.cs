@@ -569,6 +569,7 @@ namespace SourceGit.Views
             base.OnLoaded(e);
 
             TextArea.Caret.PositionChanged += OnTextAreaCaretPositionChanged;
+            TextArea.SelectionChanged += OnTextAreaSelectionChanged;
             TextArea.TextView.ContextRequested += OnTextViewContextRequested;
             TextArea.TextView.PointerEntered += OnTextViewPointerChanged;
             TextArea.TextView.PointerMoved += OnTextViewPointerChanged;
@@ -588,6 +589,7 @@ namespace SourceGit.Views
             TextArea.RemoveHandler(KeyDownEvent, OnTextAreaKeyDown);
 
             TextArea.Caret.PositionChanged -= OnTextAreaCaretPositionChanged;
+            TextArea.SelectionChanged -= OnTextAreaSelectionChanged;
             TextArea.TextView.ContextRequested -= OnTextViewContextRequested;
             TextArea.TextView.PointerEntered -= OnTextViewPointerChanged;
             TextArea.TextView.PointerMoved -= OnTextViewPointerChanged;
@@ -680,10 +682,46 @@ namespace SourceGit.Views
             BlockNavigation.UpdateByCaretPosition(TextArea?.Caret?.Line ?? 0);
         }
 
+        private void OnTextAreaSelectionChanged(object sender, EventArgs e)
+        {
+            if (DataContext is not ViewModels.TextDiffContext { Option: { IsLocalChange: true } })
+                return;
+
+            var selection = TextArea.Selection;
+            if (selection == null || selection.IsEmpty)
+                TrySetChunk(null);
+            else
+                UpdateSelectedChunk(0);
+        }
+
         private void OnTextViewContextRequested(object sender, ContextRequestedEventArgs e)
         {
             if (!CanCopyText())
                 return;
+
+            var menu = new ContextMenu();
+
+            if (DataContext is ViewModels.TextDiffContext { Data: { } diff, Option: { IsLocalChange: true } option } ctx &&
+                TryGetSelectedPatchRange(out var startIdx, out var endIdx, out var isCombined, out var isOldSide))
+            {
+                var patch = new Models.PatchGenerator(option, diff, startIdx, endIdx, isCombined, isOldSide);
+                if (patch.IsValid)
+                {
+                    var chunk = new ViewModels.TextDiffSelectedChunk(0, 0, startIdx, endIdx, isCombined, isOldSide);
+                    if (option.IsUnstaged)
+                    {
+                        menu.Items.Add(CreateLineActionMenuItem("Diff.StageSelectedLines", "Icons.File.Add",
+                            async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, false, "--cache --index")));
+                        menu.Items.Add(CreateLineActionMenuItem("Diff.DiscardSelectedLines", "Icons.Undo",
+                            async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, true, "--reverse")));
+                    }
+                    else
+                    {
+                        menu.Items.Add(CreateLineActionMenuItem("Diff.UnstageSelectedLines", "Icons.File.Remove",
+                            async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, false, true, "--cache --index --reverse")));
+                    }
+                }
+            }
 
             var copy = new MenuItem();
             copy.Header = App.Text("Copy");
@@ -703,12 +741,28 @@ namespace SourceGit.Views
                 ev.Handled = true;
             };
 
-            var menu = new ContextMenu();
             menu.Items.Add(copy);
             menu.Items.Add(copyAsPatch);
             menu.Open(TextArea.TextView);
 
             e.Handled = true;
+        }
+
+        private MenuItem CreateLineActionMenuItem(string textKey, string iconKey, Func<Task> action)
+        {
+            var item = new MenuItem()
+            {
+                Header = App.Text(textKey),
+                Icon = this.CreateMenuIcon(iconKey),
+            };
+
+            item.Click += async (_, ev) =>
+            {
+                await action();
+                ev.Handled = true;
+            };
+
+            return item;
         }
 
         private void OnTextViewPointerChanged(object sender, PointerEventArgs e)
@@ -925,29 +979,55 @@ namespace SourceGit.Views
             await this.CopyTextAsync(builder.ToString());
         }
 
-        private async Task CopyAsPatchAsync()
+        private bool TryGetSelectedPatchRange(out int startIdx, out int endIdx, out bool isCombined, out bool isOldSide)
         {
-            if (DataContext is not ViewModels.TextDiffContext { Data: { } diff, Option: { } option } ctx)
-                return;
+            startIdx = -1;
+            endIdx = -1;
+            isCombined = true;
+            isOldSide = IsOld;
 
             var selection = TextArea.Selection;
+            if (selection == null || selection.IsEmpty)
+                return false;
+
             var startPosition = selection.StartPosition;
             var endPosition = selection.EndPosition;
-
             if (startPosition.Location > endPosition.Location)
                 (startPosition, endPosition) = (endPosition, startPosition);
 
-            var maxIdx = GetLines().Count - 1;
-            var startIdx = Math.Min(startPosition.Line - 1, maxIdx);
-            var endIdx = Math.Min(endPosition.Line - 1, maxIdx);
-            var isCombined = true;
-            if (ctx is ViewModels.TwoSideTextDiff twoSides)
-            {
-                isCombined = false;
-                twoSides.GetCombinedRangeForSingleSide(ref startIdx, ref endIdx, IsOld);
-            }
+            var lines = GetLines();
+            if (lines.Count == 0)
+                return false;
 
-            var patch = new Models.PatchGenerator(option, diff, startIdx, endIdx, isCombined, IsOld);
+            startIdx = Math.Min(startPosition.Line - 1, lines.Count - 1);
+            endIdx = Math.Min(endPosition.Line - 1, lines.Count - 1);
+            if (endPosition.Column == 1 && endPosition.Line > startPosition.Line)
+                endIdx = Math.Min(endIdx - 1, lines.Count - 1);
+
+            if (startIdx < 0 || endIdx < startIdx)
+                return false;
+
+            if (DataContext is ViewModels.TwoSideTextDiff twoSides)
+                twoSides.GetCombinedRangeForSingleSide(ref startIdx, ref endIdx, IsOld);
+
+            isCombined = true;
+            isOldSide = false;
+
+            if (DataContext is ViewModels.TextDiffContext { Data: { } diff })
+                TextDiffView.ExpandPatchRange(diff, ref startIdx, ref endIdx);
+
+            return true;
+        }
+
+        private async Task CopyAsPatchAsync()
+        {
+            if (DataContext is not ViewModels.TextDiffContext { Data: { } diff, Option: { } option })
+                return;
+
+            if (!TryGetSelectedPatchRange(out var startIdx, out var endIdx, out var isCombined, out var isOldSide))
+                return;
+
+            var patch = new Models.PatchGenerator(option, diff, startIdx, endIdx, isCombined, isOldSide);
             if (!patch.IsValid)
             {
                 Models.Notification.Send(null, "You should select at lease one changed line!", true);
@@ -1590,82 +1670,86 @@ namespace SourceGit.Views
                 ctx.SelectedChunk = null;
         }
 
-        private async void OnStageChunk(object _1, RoutedEventArgs _2)
+        internal static void ExpandPatchRange(Models.TextDiff diff, ref int startIdx, ref int endIdx)
         {
-            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk, Data: { } diff, Option: { } option } vm)
+            if (diff?.Lines == null)
                 return;
 
-            if (!option.IsLocalChange || !option.IsUnstaged)
-                return;
+            var lines = diff.Lines;
+            for (var i = startIdx - 1; i >= 0 && lines[i].Type == Models.TextDiffLineType.Deleted; i--)
+                startIdx = i;
 
-            var patch = new Models.PatchGenerator(option, diff, chunk.StartIdx, chunk.EndIdx, chunk.Combined, chunk.IsOldSide);
+            for (var i = endIdx + 1; i < lines.Count && lines[i].Type == Models.TextDiffLineType.Added; i++)
+                endIdx = i;
+        }
+
+        internal static async Task<bool> ApplyPatchAsync(Control owner,
+            ViewModels.TextDiffContext vm,
+            ViewModels.TextDiffSelectedChunk chunk,
+            bool requireUnstaged,
+            bool revert,
+            string extra)
+        {
+            if (vm?.Data == null || vm.Option == null || !vm.Option.IsLocalChange)
+                return false;
+
+            if (requireUnstaged != vm.Option.IsUnstaged)
+                return false;
+
+            var startIdx = chunk.StartIdx;
+            var endIdx = chunk.EndIdx;
+            ExpandPatchRange(vm.Data, ref startIdx, ref endIdx);
+
+            var patch = new Models.PatchGenerator(vm.Option, vm.Data, startIdx, endIdx, true, false);
             if (!patch.IsValid)
-                return;
+                return false;
 
-            if (this.FindAncestorOfType<Repository>()?.DataContext is not ViewModels.Repository repo)
-                return;
+            if (owner.FindAncestorOfType<Repository>()?.DataContext is not ViewModels.Repository repo)
+                return false;
 
             var tmpFile = Path.GetTempFileName();
-            patch.Generate(tmpFile, false);
+            try
+            {
+                patch.Generate(tmpFile, revert);
 
-            using var lockWatcher = repo.LockWatcher();
-            await new Commands.Apply(repo.FullPath, tmpFile, true, "nowarn", "--cache --index").ExecAsync();
+                using var lockWatcher = repo.LockWatcher();
+                var applied = await new Commands.Apply(repo.FullPath, tmpFile, true, "nowarn", extra).ExecAsync();
+                if (!applied)
+                    return false;
 
-            vm.BlockNavigation.UpdateByChunk(chunk);
-            repo.MarkWorkingCopyDirtyManually();
-            File.Delete(tmpFile);
+                var appliedChunk = new ViewModels.TextDiffSelectedChunk(chunk.Y, chunk.Height, startIdx, endIdx, chunk.Combined, chunk.IsOldSide);
+                vm.BlockNavigation.UpdateByChunk(appliedChunk);
+                repo.MarkWorkingCopyDirtyManually();
+                return true;
+            }
+            finally
+            {
+                File.Delete(tmpFile);
+            }
+        }
+
+        private async void OnStageChunk(object _1, RoutedEventArgs _2)
+        {
+            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk } vm)
+                return;
+
+            await ApplyPatchAsync(this, vm, chunk, true, false, "--cache --index");
         }
 
         private async void OnUnstageChunk(object _1, RoutedEventArgs _2)
         {
-            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk, Data: { } diff, Option: { } option } vm)
+            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk } vm)
                 return;
 
-            if (!option.IsLocalChange || option.IsUnstaged)
-                return;
-
-            var patch = new Models.PatchGenerator(option, diff, chunk.StartIdx, chunk.EndIdx, chunk.Combined, chunk.IsOldSide);
-            if (!patch.IsValid)
-                return;
-
-            if (this.FindAncestorOfType<Repository>()?.DataContext is not ViewModels.Repository repo)
-                return;
-
-            var tmpFile = Path.GetTempFileName();
-            patch.Generate(tmpFile, true);
-
-            using var lockWatcher = repo.LockWatcher();
-            await new Commands.Apply(repo.FullPath, tmpFile, true, "nowarn", "--cache --index --reverse").ExecAsync();
-
-            vm.BlockNavigation.UpdateByChunk(chunk);
-            repo.MarkWorkingCopyDirtyManually();
-            File.Delete(tmpFile);
+            await ApplyPatchAsync(this, vm, chunk, false, true, "--cache --index --reverse");
         }
 
         private async void OnDiscardChunk(object _1, RoutedEventArgs _2)
         {
-            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk, Data: { } diff, Option: { } option } vm)
+            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk } vm)
                 return;
 
-            if (!option.IsLocalChange || !option.IsUnstaged)
-                return;
-
-            var patch = new Models.PatchGenerator(option, diff, chunk.StartIdx, chunk.EndIdx, chunk.Combined, chunk.IsOldSide);
-            if (!patch.IsValid)
-                return;
-
-            if (this.FindAncestorOfType<Repository>()?.DataContext is not ViewModels.Repository repo)
-                return;
-
-            var tmpFile = Path.GetTempFileName();
-            patch.Generate(tmpFile, true);
-
-            using var lockWatcher = repo.LockWatcher();
-            await new Commands.Apply(repo.FullPath, tmpFile, true, "nowarn", "--reverse").ExecAsync();
-
-            vm.BlockNavigation.UpdateByChunk(chunk);
-            repo.MarkWorkingCopyDirtyManually();
-            File.Delete(tmpFile);
+            await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
         }
 
         private ViewModels.TextDiffSelectedChunk _selectedChunk = null;

@@ -570,6 +570,9 @@
   <x:String x:Key="Text.Hunk.Discard" xml:space="preserve">捨棄</x:String>
   <x:String x:Key="Text.Hunk.Stage" xml:space="preserve">暫存</x:String>
   <x:String x:Key="Text.Hunk.Unstage" xml:space="preserve">取消暫存</x:String>
+  <x:String x:Key="Text.Diff.StageSelectedLines" xml:space="preserve">暫存選取行</x:String>
+  <x:String x:Key="Text.Diff.UnstageSelectedLines" xml:space="preserve">移出暫存區的選取行</x:String>
+  <x:String x:Key="Text.Diff.DiscardSelectedLines" xml:space="preserve">捨棄選取行</x:String>
   <x:String x:Key="Text.Init" xml:space="preserve">初始化存放庫</x:String>
   <x:String x:Key="Text.Init.CommandTip" xml:space="preserve">您是否要在該路徑執行 `git init` 以初始化存放庫?</x:String>
   <x:String x:Key="Text.Init.ErrorMessageTip" xml:space="preserve">無法在指定路徑開啟本機存放庫。原因: </x:String>

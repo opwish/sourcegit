@@ -548,6 +548,9 @@
   <x:String x:Key="Text.Hunk.Discard" xml:space="preserve">Απόρριψη</x:String>
   <x:String x:Key="Text.Hunk.Stage" xml:space="preserve">Προσθήκη στο ευρετήριο</x:String>
   <x:String x:Key="Text.Hunk.Unstage" xml:space="preserve">Αφαίρεση από το ευρετήριο</x:String>
+  <x:String x:Key="Text.Diff.StageSelectedLines" xml:space="preserve">Stage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.UnstageSelectedLines" xml:space="preserve">Unstage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.DiscardSelectedLines" xml:space="preserve">Discard Selected Lines</x:String>
   <x:String x:Key="Text.Init" xml:space="preserve">Αρχικοποίηση αποθετηρίου</x:String>
   <x:String x:Key="Text.Init.CommandTip" xml:space="preserve">Θέλετε να εκτελέσετε την εντολή `git init` σε αυτή τη διαδρομή;</x:String>
   <x:String x:Key="Text.Init.ErrorMessageTip" xml:space="preserve">Το άνοιγμα του αποθετηρίου απέτυχε. Αιτία:  </x:String>

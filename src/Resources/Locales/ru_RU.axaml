@@ -579,6 +579,9 @@
   <x:String x:Key="Text.Hunk.Discard" xml:space="preserve">Отклонить</x:String>
   <x:String x:Key="Text.Hunk.Stage" xml:space="preserve">Сформировать</x:String>
   <x:String x:Key="Text.Hunk.Unstage" xml:space="preserve">Расформировать</x:String>
+  <x:String x:Key="Text.Diff.StageSelectedLines" xml:space="preserve">Stage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.UnstageSelectedLines" xml:space="preserve">Unstage Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.DiscardSelectedLines" xml:space="preserve">Discard Selected Lines</x:String>
   <x:String x:Key="Text.Init" xml:space="preserve">Создать репозиторий</x:String>
   <x:String x:Key="Text.Init.CommandTip" xml:space="preserve">Вы действительно хотите запустить команду «git init» по этому пути?</x:String>
   <x:String x:Key="Text.Init.ErrorMessageTip" xml:space="preserve">Не удалось открыть репозиторий. Причина:  </x:String>
