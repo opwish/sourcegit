@@ -48,3 +48,6 @@ src/Properties/launchSettings.json
 
 # Local build deliverables
 /SourceGit-dev.app/
+
+# Generated build version marker
+/build_version/
