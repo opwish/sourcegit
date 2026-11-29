@@ -45,10 +45,18 @@
         
         <Grid Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Path Width="14" Height="14" Data="{StaticResource Icons.Pull}"/>
-          <Ellipse Width="8" Height="8"
-                   HorizontalAlignment="Right" VerticalAlignment="Top"
-                   Fill="Green"
-                   IsVisible="{Binding CurrentBranch?.Behind, Mode=OneWay, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}"/>
+
+          <Border MinWidth="18" Height="16"
+                  Margin="0,-4,-4,0" Padding="2,0"
+                  HorizontalAlignment="Right" VerticalAlignment="Top"
+                  CornerRadius="8" Background="Green"
+                  IsVisible="{Binding CurrentBranch?.Behind, Mode=OneWay, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding CurrentBranch?.Behind, Mode=OneWay, Converter={x:Static c:ListConverters.ToPlainCount}}"
+                       FontSize="10" FontWeight="Bold"
+                       Foreground="White"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
         </Grid>
       </Button>
 
@@ -71,7 +79,12 @@
 
       <Button Classes="icon_button" Width="32" Margin="16,0,0,0" Tapped="AddAndCommit" IsVisible="{Binding !IsBare}">
         <ToolTip.Tip>
-          <TextBlock Text="{DynamicResource Text.ConfirmEmptyCommit.StageAllThenCommit}"/>
+          <StackPanel Orientation="Vertical">
+            <TextBlock Text="{DynamicResource Text.ConfirmEmptyCommit.StageAllThenCommit}" FontWeight="Bold"/>
+            <TextBlock Classes="small italic" Margin="0,4,0,0"
+                       Text="{DynamicResource Text.CtrlClickTip}"
+                       Foreground="{DynamicResource Brush.FG2}"/>
+          </StackPanel>
         </ToolTip.Tip>
 
         <Grid Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">

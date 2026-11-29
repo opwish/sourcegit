@@ -452,7 +452,7 @@ namespace SourceGit.Views
             ev.Handled = true;
         }
 
-        private async void AddAndCommit(object sender, RoutedEventArgs e)
+        private async void AddAndCommit(object sender, TappedEventArgs e)
         {
             if (DataContext is not ViewModels.Repository { IsBare: false } repo)
                 return;
@@ -488,7 +488,7 @@ namespace SourceGit.Views
 
             await wc.StageChangesAsync(wc.Unstaged, null);
 
-            if (!string.IsNullOrWhiteSpace(wc.CommitMessage))
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && !string.IsNullOrWhiteSpace(wc.CommitMessage))
                 await wc.CommitAsync(false, false);
 
             e.Handled = true;
