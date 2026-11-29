@@ -157,6 +157,7 @@ namespace SourceGit.Views
                                 {
                                     vm.CloseTab(page);
                                     dupWs.Repositories.Add(repo.FullPath);
+                                    ViewModels.Welcome.Instance.RefreshWorkspaceTags();
                                 }
 
                                 ev.Handled = true;

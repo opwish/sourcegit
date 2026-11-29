@@ -84,6 +84,63 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _status, value);
         }
 
+        [JsonIgnore]
+        public Workspace Workspace
+        {
+            get
+            {
+                if (!IsRepository)
+                    return null;
+
+                var path = NormalizePath(Id);
+                var active = App.GetLauncher()?.ActiveWorkspace;
+                if (Contains(active, path))
+                    return active;
+
+                foreach (var workspace in Preferences.Instance.Workspaces)
+                {
+                    if (Contains(workspace, path))
+                        return workspace;
+                }
+
+                return null;
+            }
+        }
+
+        public void RefreshWorkspace()
+        {
+            OnPropertyChanged(nameof(Workspace));
+        }
+
+        private static bool Contains(Workspace workspace, string path)
+        {
+            if (workspace == null || string.IsNullOrEmpty(path))
+                return false;
+
+            foreach (var repository in workspace.Repositories)
+            {
+                if (NormalizePath(repository).Equals(path, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static string NormalizePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return string.Empty;
+
+            try
+            {
+                return Path.GetFullPath(path).Replace('\\', '/').TrimEnd('/');
+            }
+            catch
+            {
+                return path.Replace('\\', '/').TrimEnd('/');
+            }
+        }
+
         public List<RepositoryNode> SubNodes
         {
             get;

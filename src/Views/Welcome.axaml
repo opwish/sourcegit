@@ -149,6 +149,28 @@
 
               <StackPanel Grid.Column="2" Orientation="Horizontal" ClipToBounds="True">
                 <TextBlock VerticalAlignment="Center" Text="{Binding Name}"/>
+
+                <Border Height="16"
+                        CornerRadius="8"
+                        Padding="6,0"
+                        Margin="6,0,0,0"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False"
+                        Focusable="False"
+                        Background="{DynamicResource Brush.Badge}"
+                        IsVisible="{Binding Workspace, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Width="10" Height="10" Margin="0,0,4,0"
+                          Data="{StaticResource Icons.Workspace}"
+                          Fill="{Binding Workspace.Brush}"/>
+                    <TextBlock Classes="small"
+                               MaxWidth="120"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Brush.BadgeFG}"
+                               Text="{Binding Workspace.Name}"/>
+                  </StackPanel>
+                </Border>
+
                 <TextBlock Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.FG2}" Text="{Binding Id, StringFormat=({0}), Converter={x:Static c:PathConverters.RelativeToHome}}">
                   <TextBlock.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">

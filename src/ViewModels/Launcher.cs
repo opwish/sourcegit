@@ -152,6 +152,7 @@ namespace SourceGit.ViewModels
 
             _ignoreIndexChange = false;
             PostActivePageChanged();
+            Welcome.Instance.RefreshWorkspaceTags();
             Preferences.Instance.Save();
             GC.Collect();
         }
@@ -178,6 +179,7 @@ namespace SourceGit.ViewModels
                     _activeWorkspace.Repositories.Add(r.FullPath);
             }
 
+            Welcome.Instance.RefreshWorkspaceTags();
             _ignoreIndexChange = false;
             ActivePage = from;
         }
@@ -223,6 +225,7 @@ namespace SourceGit.ViewModels
                     last.Popup = null;
 
                     PostActivePageChanged();
+                    Welcome.Instance.RefreshWorkspaceTags();
                     GC.Collect();
                 }
                 else
@@ -365,6 +368,8 @@ namespace SourceGit.ViewModels
                     _activeWorkspace.Repositories.Add(r.FullPath);
             }
 
+            Welcome.Instance.RefreshWorkspaceTags();
+
             if (_activePage == page)
                 PostActivePageChanged();
             else
@@ -434,6 +439,7 @@ namespace SourceGit.ViewModels
             var idxOfOwner = Pages.IndexOf(ownerPage);
             Pages.Insert(idxOfOwner + 1, page);
             _activeWorkspace.Repositories.Insert(idxOfOwner + 1, normalizedPath);
+            Welcome.Instance.RefreshWorkspaceTags();
             ActivePage = page;
         }
 
@@ -511,6 +517,9 @@ namespace SourceGit.ViewModels
             page.Popup?.Cleanup();
             page.Popup = null;
             page.Data = null;
+
+            if (removeFromWorkspace)
+                Welcome.Instance.RefreshWorkspaceTags();
         }
 
         private void PostActivePageChanged()

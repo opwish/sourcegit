@@ -52,6 +52,19 @@ namespace SourceGit.ViewModels
             Rows.AddRange(rows);
         }
 
+        public void RefreshWorkspaceTags()
+        {
+            foreach (var node in Preferences.Instance.RepositoryNodes)
+                RefreshWorkspaceTag(node);
+        }
+
+        private static void RefreshWorkspaceTag(RepositoryNode node)
+        {
+            node.RefreshWorkspace();
+            foreach (var child in node.SubNodes)
+                RefreshWorkspaceTag(child);
+        }
+
         public async Task UpdateStatusAsync(bool force, CancellationToken? token)
         {
             if (_isUpdatingStatus)

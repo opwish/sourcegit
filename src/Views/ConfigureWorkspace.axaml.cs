@@ -18,7 +18,10 @@ namespace SourceGit.Views
             base.OnClosing(e);
 
             if (!Design.IsDesignMode)
+            {
                 ViewModels.Preferences.Instance.Save();
+                ViewModels.Welcome.Instance.RefreshWorkspaceTags();
+            }
         }
 
         private async void SelectDefaultCloneDir(object _, RoutedEventArgs e)
