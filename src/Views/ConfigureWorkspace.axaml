@@ -10,7 +10,7 @@
                     x:Name="ThisControl"
                     Icon="/App.ico"
                     Title="{DynamicResource Text.ConfigureWorkspace}"
-                    SizeToContent="WidthAndHeight"
+                    Width="600" SizeToContent="Height"
                     CanResize="False"
                     WindowStartupLocation="CenterOwner">
   <Grid RowDefinitions="Auto,Auto" MinWidth="494">
@@ -37,7 +37,7 @@
     </Grid>
 
     <!-- BODY -->
-    <Grid Grid.Row="1" ColumnDefinitions="200,16,256" MinHeight="420" Margin="8">
+    <Grid Grid.Row="1" ColumnDefinitions="200,16,*" MinHeight="340" Margin="8">
       <Border Grid.Column="0"
               BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}"
               Background="{DynamicResource Brush.Contents}">
@@ -118,12 +118,22 @@
       <ContentControl Grid.Column="2" Content="{Binding Selected}">
         <ContentControl.DataTemplates>
           <DataTemplate DataType="vm:Workspace">
-            <Grid RowDefinitions="30,32,30,32,30,32,30,32,30,Auto,32">
-              <TextBlock Grid.Row="0" Margin="0,0,0,4" Text="{DynamicResource Text.ConfigureWorkspace.Name}" VerticalAlignment="Bottom"/>
-              <TextBox Grid.Row="1" CornerRadius="3" Height="28" Text="{Binding Name, Mode=TwoWay}"/>
+            <Grid Margin="16,4,16,8" RowDefinitions="32,32,32,32,Auto,32" ColumnDefinitions="Auto,*">
+              <TextBlock Grid.Row="0" Grid.Column="0"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Margin="0,0,8,0"
+                         Text="{DynamicResource Text.ConfigureWorkspace.Name}"/>
+              <TextBox Grid.Row="0" Grid.Column="1"
+                       CornerRadius="3" Height="28"
+                       Text="{Binding Name, Mode=TwoWay}"/>
 
-              <TextBlock Grid.Row="2" Margin="0,0,0,4" Text="{DynamicResource Text.Preferences.Git.DefaultCloneDir}" VerticalAlignment="Bottom"/>
-              <TextBox Grid.Row="3" CornerRadius="3" Height="28" Text="{Binding DefaultCloneDir, Mode=TwoWay}">
+              <TextBlock Grid.Row="1" Grid.Column="0"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Margin="0,0,8,0"
+                         Text="{DynamicResource Text.Preferences.Git.DefaultCloneDir}"/>
+              <TextBox Grid.Row="1" Grid.Column="1"
+                       CornerRadius="3" Height="28"
+                       Text="{Binding DefaultCloneDir, Mode=TwoWay}">
                 <TextBox.InnerRightContent>
                   <Button Classes="icon_button" Width="30" Height="30" Click="SelectDefaultCloneDir">
                     <Path Data="{StaticResource Icons.Folder.Open}" Fill="{DynamicResource Brush.FG1}"/>
@@ -131,16 +141,31 @@
                 </TextBox.InnerRightContent>
               </TextBox>
 
-              <TextBlock Grid.Row="4" Margin="0,0,0,4" Text="{DynamicResource Text.Configure.User}" VerticalAlignment="Bottom"/>
-              <TextBox Grid.Row="5" CornerRadius="3" Height="28" Text="{Binding UserName, Mode=TwoWay}"/>
+              <TextBlock Grid.Row="2" Grid.Column="0"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Margin="0,0,8,0"
+                         Text="{DynamicResource Text.Configure.User}"/>
+              <TextBox Grid.Row="2" Grid.Column="1"
+                       CornerRadius="3" Height="28"
+                       Text="{Binding UserName, Mode=TwoWay}"/>
 
-              <TextBlock Grid.Row="6" Margin="0,0,0,4" Text="{DynamicResource Text.Configure.Email}" VerticalAlignment="Bottom"/>
-              <TextBox Grid.Row="7" CornerRadius="3" Height="28" Text="{Binding UserEmail, Mode=TwoWay}"/>
+              <TextBlock Grid.Row="3" Grid.Column="0"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Margin="0,0,8,0"
+                         Text="{DynamicResource Text.Configure.Email}"/>
+              <TextBox Grid.Row="3" Grid.Column="1"
+                       CornerRadius="3" Height="28"
+                       Text="{Binding UserEmail, Mode=TwoWay}"/>
 
-              <TextBlock Grid.Row="8" Margin="0,0,0,4" Text="{DynamicResource Text.ConfigureWorkspace.Color}" VerticalAlignment="Bottom"/>
-              <v:ColorPicker Grid.Row="9" HorizontalAlignment="Left" Value="{Binding Color, Mode=TwoWay}"/>
+              <TextBlock Grid.Row="4" Grid.Column="0"
+                         HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,4,8,0"
+                         Text="{DynamicResource Text.ConfigureWorkspace.Color}"/>
+              <v:ColorPicker Grid.Row="4" Grid.Column="1"
+                             Margin="0,4,0,0" HorizontalAlignment="Left"
+                             Value="{Binding Color, Mode=TwoWay}"/>
 
-              <CheckBox Grid.Row="10"
+              <CheckBox Grid.Row="5" Grid.Column="1"
                         Content="{DynamicResource Text.ConfigureWorkspace.Restore}"
                         IsChecked="{Binding RestoreOnStartup, Mode=TwoWay}"/>
             </Grid>
