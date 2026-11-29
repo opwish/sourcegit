@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -28,7 +29,8 @@ namespace SourceGit.ViewModels
                 else
                     _searchCommitContext.EndSearch();
 
-                SetProperty(ref _isSearchingCommits, value);
+                if (SetProperty(ref _isSearchingCommits, value))
+                    RefreshDisplayCommits();
             }
         }
 
@@ -112,10 +114,36 @@ namespace SourceGit.ViewModels
             get => _commits;
             set
             {
-                GenerateGraph(value);
                 if (SetProperty(ref _commits, value))
+                {
+                    RefreshDisplayCommits();
                     PostCommitsChanged();
+                }
             }
+        }
+
+        /// <summary>
+        /// Commits shown in the history list. This includes a virtual working copy row
+        /// when the current branch has uncommitted changes.
+        /// </summary>
+        public List<Models.Commit> DisplayCommits
+        {
+            get => _displayCommits;
+            private set
+            {
+                if (SetProperty(ref _displayCommits, value))
+                    GenerateGraph(value);
+            }
+        }
+
+        public int LocalChangesCount
+        {
+            get => _repo.LocalChangesCount;
+        }
+
+        public bool HasLocalChanges
+        {
+            get => LocalChangesCount > 0;
         }
 
         public Models.CommitGraph Graph
@@ -132,7 +160,7 @@ namespace SourceGit.ViewModels
                 if (_repo.UIStates.GraphHighlighting != value)
                 {
                     _repo.UIStates.GraphHighlighting = value;
-                    GenerateGraph(_commits);
+                    GenerateGraph(_displayCommits);
                 }
             }
         }
@@ -167,7 +195,11 @@ namespace SourceGit.ViewModels
         public Models.Branch CurrentBranch
         {
             get => _currentBranch;
-            set => SetProperty(ref _currentBranch, value);
+            set
+            {
+                if (SetProperty(ref _currentBranch, value))
+                    RefreshDisplayCommits();
+            }
         }
 
         public bool HasSingleRemote
@@ -238,6 +270,13 @@ namespace SourceGit.ViewModels
             _repo = repo;
             _commitDetailSharedData = new CommitDetailSharedData();
             _searchCommitContext = new SearchCommitContext(repo.FullPath, this);
+            _repo.PropertyChanged += OnRepositoryPropertyChanged;
+        }
+
+        public void OpenWorkingCopy()
+        {
+            _repo.SelectedViewIndex = 1;
+            SelectedCommits = [];
         }
 
         public bool HasShowFlag(Models.HistoryShowFlags flag)
@@ -564,7 +603,34 @@ namespace SourceGit.ViewModels
             }
 
             if (_repo.UIStates.GraphHighlighting >= Models.CommitGraphHighlighting.SelectedCommitsOnly)
-                GenerateGraph(_commits);
+                GenerateGraph(_displayCommits);
+        }
+
+        private void OnRepositoryPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (!e.PropertyName.Equals(nameof(Repository.LocalChangesCount), StringComparison.Ordinal))
+                return;
+
+            OnPropertyChanged(nameof(LocalChangesCount));
+            OnPropertyChanged(nameof(HasLocalChanges));
+            RefreshDisplayCommits();
+        }
+
+        private void RefreshDisplayCommits()
+        {
+            var display = new List<Models.Commit>();
+
+            if (!_repo.IsBare &&
+                !_isSearchingCommits &&
+                LocalChangesCount > 0 &&
+                _currentBranch is { IsDetachedHead: false } branch &&
+                !string.IsNullOrEmpty(branch.Head))
+            {
+                display.Add(new Models.WorkingCopyCommit(branch.Head, $"({LocalChangesCount})"));
+            }
+
+            display.AddRange(_commits);
+            DisplayCommits = display;
         }
 
         private void GenerateGraph(List<Models.Commit> commits)
@@ -588,6 +654,7 @@ namespace SourceGit.ViewModels
         private CommitDetailSharedData _commitDetailSharedData = null;
         private bool _isLoading = true;
         private List<Models.Commit> _commits = [];
+        private List<Models.Commit> _displayCommits = [];
         private Models.CommitGraph _graph = null;
         private List<Models.Commit> _selectedCommits = [];
         private Models.Bisect _bisect = null;

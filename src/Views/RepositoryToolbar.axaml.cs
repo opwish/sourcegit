@@ -452,6 +452,48 @@ namespace SourceGit.Views
             ev.Handled = true;
         }
 
+        private async void AddAndCommit(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not ViewModels.Repository { IsBare: false } repo)
+                return;
+
+            if (!repo.CanCreatePopup())
+            {
+                repo.SendNotification("Repository has an unfinished job! Please wait!", true);
+                e.Handled = true;
+                return;
+            }
+
+            if (repo.LocalChangesCount == 0)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            repo.SelectedViewIndex = 1;
+
+            var wc = repo.WorkingCopy;
+            if (wc.IsCommitting)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (wc.HasUnsolvedConflicts)
+            {
+                repo.SendNotification("Repository has unsolved conflict(s). Auto-stage and commit is disabled!", true);
+                e.Handled = true;
+                return;
+            }
+
+            await wc.StageChangesAsync(wc.Unstaged, null);
+
+            if (!string.IsNullOrWhiteSpace(wc.CommitMessage))
+                await wc.CommitAsync(false, false);
+
+            e.Handled = true;
+        }
+
         private async void StartBisect(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.Repository { IsBisectCommandRunning: false, InProgressContext: null } repo &&

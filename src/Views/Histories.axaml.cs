@@ -156,7 +156,7 @@ namespace SourceGit.Views
             var commits = new List<Models.Commit>();
             foreach (var o in SelectedItems)
             {
-                if (o is Models.Commit c)
+                if (o is Models.Commit c && c is not Models.WorkingCopyCommit)
                     commits.Add(c);
             }
 
@@ -234,7 +234,7 @@ namespace SourceGit.Views
                 var builder = new StringBuilder();
                 foreach (var item in selected)
                 {
-                    if (item is Models.Commit commit)
+                    if (item is Models.Commit commit && commit is not Models.WorkingCopyCommit)
                         builder.Append(commit.SHA.AsSpan(0, 10)).Append(" - ").AppendLine(commit.Subject);
                 }
 
@@ -256,7 +256,21 @@ namespace SourceGit.Views
             }
             else if (SelectedCommits.Count == TotalCommits)
             {
-                SelectAll();
+                IncrNoSelectionChangeCount();
+                SelectedItems.Clear();
+
+                if (ItemsSource is IList<Models.Commit> all)
+                {
+                    foreach (var c in all)
+                    {
+                        if (c is Models.WorkingCopyCommit)
+                            continue;
+
+                        SelectedItems.Add(c);
+                    }
+                }
+
+                DecrNoSelectionChangeCount();
             }
             else
             {
@@ -790,8 +804,16 @@ namespace SourceGit.Views
 
         private void OnScrollToTopPointerPressed(object sender, PointerPressedEventArgs e)
         {
+            if (DataContext is ViewModels.Histories histories && histories.DisplayCommits.Count > 0)
+                CommitListContainer.ScrollIntoView(histories.DisplayCommits[0], null);
+        }
+
+        private void OnWorkingCopyPointerPressed(object sender, PointerPressedEventArgs e)
+        {
             if (DataContext is ViewModels.Histories histories)
-                CommitListContainer.ScrollIntoView(histories.Commits[0], null);
+                histories.OpenWorkingCopy();
+
+            e.Handled = true;
         }
 
         private void OnCommitListContextRequested(object sender, ContextRequestedEventArgs e)
@@ -807,8 +829,14 @@ namespace SourceGit.Views
             var commits = new List<Models.Commit>();
             for (var i = selected.Count - 1; i >= 0; i--)
             {
-                if (selected[i] is Models.Commit c)
+                if (selected[i] is Models.Commit c && c is not Models.WorkingCopyCommit)
                     commits.Add(c);
+            }
+
+            if (commits.Count == 0)
+            {
+                e.Handled = true;
+                return;
             }
 
             if (selected.Count > 1)
@@ -831,7 +859,8 @@ namespace SourceGit.Views
 
             if (DataContext is ViewModels.Histories histories &&
                 CommitListContainer.SelectedItems is { Count: 1 } &&
-                e.Source is Control { DataContext: Models.Commit c })
+                e.Source is Control { DataContext: Models.Commit c } &&
+                c is not Models.WorkingCopyCommit)
             {
                 if (histories.Bisect != null)
                 {
