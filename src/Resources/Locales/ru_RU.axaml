@@ -688,6 +688,12 @@
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Уровень обоснованности усилий</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Сервер</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">ВИД</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme" xml:space="preserve">Diff Color Scheme</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.BlueOrange" xml:space="preserve">Blue / Orange</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.CyanPurple" xml:space="preserve">Cyan / Purple</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.YellowGray" xml:space="preserve">Yellow / Gray</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.RedGreen" xml:space="preserve">Red / Green (high contrast)</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.RedGreenBar" xml:space="preserve">Red / Green (with color bar)</x:String>
   <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Шрифт по умолчанию</x:String>
   <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">Редактировать ширину вкладки</x:String>
   <x:String x:Key="Text.Preferences.Appearance.FontSize" xml:space="preserve">Размер шрифта</x:String>

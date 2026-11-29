@@ -61,6 +61,26 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public string DiffColorScheme
+        {
+            get => _diffColorScheme;
+            set
+            {
+                if (SetProperty(ref _diffColorScheme, value) && !_isLoading)
+                    App.SetDiffColorScheme(value);
+            }
+        }
+
+        [JsonIgnore]
+        public static List<Models.DiffSchemeItem> DiffSchemes => Models.DiffSchemeItem.Supported;
+
+        [JsonIgnore]
+        public Models.DiffSchemeItem DiffScheme
+        {
+            get => Models.DiffSchemeItem.Supported.Find(x => x.Key == _diffColorScheme) ?? Models.DiffSchemeItem.Supported[0];
+            set => DiffColorScheme = value?.Key ?? "BlueOrange";
+        }
+
         public string DefaultFontFamily
         {
             get => _defaultFontFamily;
@@ -798,6 +818,7 @@ namespace SourceGit.ViewModels
         private string _locale = "en_US";
         private string _theme = "Default";
         private string _themeOverrides = string.Empty;
+        private string _diffColorScheme = "BlueOrange";
         private string _defaultFontFamily = string.Empty;
         private string _monospaceFontFamily = string.Empty;
         private double _defaultFontSize = 13;

@@ -684,6 +684,12 @@
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Reasoning Effort Level</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Server</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APPEARANCE</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme" xml:space="preserve">Diff Color Scheme</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.BlueOrange" xml:space="preserve">Blue / Orange</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.CyanPurple" xml:space="preserve">Cyan / Purple</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.YellowGray" xml:space="preserve">Yellow / Gray</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.RedGreen" xml:space="preserve">Red / Green (high contrast)</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.RedGreenBar" xml:space="preserve">Red / Green (with color bar)</x:String>
   <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Default Font</x:String>
   <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">Editor Tab Width</x:String>
   <x:String x:Key="Text.Preferences.Appearance.FontSize" xml:space="preserve">Font Size</x:String>

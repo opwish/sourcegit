@@ -117,6 +117,22 @@ namespace SourceGit
             app._activeLocale = targetLocale;
         }
 
+        public static void SetDiffColorScheme(string scheme)
+        {
+            if (Current is not App app)
+                return;
+
+            var key = $"DiffScheme.{scheme}";
+            if (app.Resources[key] is not ResourceDictionary target || target == app._activeDiffScheme)
+                return;
+
+            if (app._activeDiffScheme != null)
+                app.Resources.MergedDictionaries.Remove(app._activeDiffScheme);
+
+            app.Resources.MergedDictionaries.Add(target);
+            app._activeDiffScheme = target;
+        }
+
         public static void SetTheme(string theme, string themeOverridesFile)
         {
             if (Current is not App app)
@@ -245,6 +261,7 @@ namespace SourceGit
             SetLocale(pref.Locale);
             SetTheme(pref.Theme, pref.ThemeOverrides);
             SetFonts(pref.DefaultFontFamily, pref.MonospaceFontFamily);
+            SetDiffColorScheme(pref.DiffColorScheme);
         }
 
         public override void OnFrameworkInitializationCompleted()
@@ -599,6 +616,7 @@ namespace SourceGit
         private Models.IpcChannel _ipcChannel = null;
         private ViewModels.Launcher _launcher = null;
         private ResourceDictionary _activeLocale = null;
+        private ResourceDictionary _activeDiffScheme = null;
         private ResourceDictionary _themeOverrides = null;
         private ResourceDictionary _fontsOverrides = null;
     }

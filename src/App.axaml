@@ -29,6 +29,12 @@
       <ResourceInclude x:Key="ja_JP" Source="/Resources/Locales/ja_JP.axaml"/>
       <ResourceInclude x:Key="ta_IN" Source="/Resources/Locales/ta_IN.axaml"/>
       <ResourceInclude x:Key="ko_KR" Source="/Resources/Locales/ko_KR.axaml"/>
+
+      <ResourceInclude x:Key="DiffScheme.BlueOrange" Source="/Resources/DiffSchemes/BlueOrange.axaml"/>
+      <ResourceInclude x:Key="DiffScheme.CyanPurple" Source="/Resources/DiffSchemes/CyanPurple.axaml"/>
+      <ResourceInclude x:Key="DiffScheme.YellowGray" Source="/Resources/DiffSchemes/YellowGray.axaml"/>
+      <ResourceInclude x:Key="DiffScheme.RedGreen" Source="/Resources/DiffSchemes/RedGreen.axaml"/>
+      <ResourceInclude x:Key="DiffScheme.RedGreenBar" Source="/Resources/DiffSchemes/RedGreenBar.axaml"/>
     </ResourceDictionary>
   </Application.Resources>
 

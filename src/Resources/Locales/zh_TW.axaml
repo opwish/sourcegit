@@ -678,6 +678,12 @@
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">推理努力等級</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">伺服器</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">外觀設定</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme" xml:space="preserve">差异配色</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.BlueOrange" xml:space="preserve">蓝 / 橙</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.CyanPurple" xml:space="preserve">青 / 紫</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.YellowGray" xml:space="preserve">黄 / 深灰</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.RedGreen" xml:space="preserve">红 / 绿（高对比）</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DiffColorScheme.RedGreenBar" xml:space="preserve">红 / 绿（带色条）</x:String>
   <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">預設字型</x:String>
   <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">編輯器 Tab 寬度</x:String>
   <x:String x:Key="Text.Preferences.Appearance.FontSize" xml:space="preserve">字型大小</x:String>

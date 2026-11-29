@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="Color.Diff.AddedBG">#FFD0EAD6</Color>
+      <Color x:Key="Color.Diff.DeletedBG">#FFFFD2D2</Color>
+      <Color x:Key="Color.Diff.AddedHighlight">#FFA7E1A7</Color>
+      <Color x:Key="Color.Diff.DeletedHighlight">#FFF19B9D</Color>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="Color.Diff.AddedBG">#FF2F5B3E</Color>
+      <Color x:Key="Color.Diff.DeletedBG">#FF6E3B39</Color>
+      <Color x:Key="Color.Diff.AddedHighlight">#FF45A05F</Color>
+      <Color x:Key="Color.Diff.DeletedHighlight">#FFB35654</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <SolidColorBrush x:Key="Brush.Diff.AddedBG" Color="{DynamicResource Color.Diff.AddedBG}"/>
+  <SolidColorBrush x:Key="Brush.Diff.DeletedBG" Color="{DynamicResource Color.Diff.DeletedBG}"/>
+  <SolidColorBrush x:Key="Brush.Diff.AddedHighlight" Color="{DynamicResource Color.Diff.AddedHighlight}"/>
+  <SolidColorBrush x:Key="Brush.Diff.DeletedHighlight" Color="{DynamicResource Color.Diff.DeletedHighlight}"/>
+</ResourceDictionary>
