@@ -28,7 +28,11 @@ namespace SourceGit.ViewModels
         public bool IsTextDiff
         {
             get => _isTextDiff;
-            private set => SetProperty(ref _isTextDiff, value);
+            private set
+            {
+                if (SetProperty(ref _isTextDiff, value))
+                    OnPropertyChanged(nameof(CanDiscardSelectedLines));
+            }
         }
 
         public bool IsIgnoreWhitespaceVisible
@@ -49,10 +53,21 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _unifiedLines, value);
         }
 
-        public DiffContext(string repo, Models.DiffOption option, DiffContext previous = null)
+        public bool IsLocalChange => _option.IsLocalChange;
+
+        public bool IsUnstaged => _option.IsUnstaged;
+
+        public bool CanDiscardFile => IsLocalChange && IsUnstaged && _discardFile != null;
+
+        public bool CanDiscardSelectedLines => IsLocalChange && IsUnstaged && IsTextDiff;
+
+        public DiffContext(string repo, Models.DiffOption option, DiffContext previous = null,
+            Models.Change change = null, Action<Models.Change> discardFile = null)
         {
             _repo = repo;
             _option = option;
+            _change = change ?? previous?._change;
+            _discardFile = discardFile ?? previous?._discardFile;
 
             if (previous != null)
             {
@@ -88,6 +103,11 @@ namespace SourceGit.ViewModels
         public void OpenExternalMergeTool()
         {
             new Commands.DiffTool(_repo, _option).Open();
+        }
+
+        public void DiscardFile()
+        {
+            _discardFile?.Invoke(_change);
         }
 
         public void CheckSettings()
@@ -383,6 +403,8 @@ namespace SourceGit.ViewModels
         private readonly int _entireFileLines = 999999999;
         private readonly string _repo;
         private readonly Models.DiffOption _option = null;
+        private readonly Models.Change _change = null;
+        private readonly Action<Models.Change> _discardFile = null;
         private int _oldMode = 0;
         private int _newMode = 0;
         private int _unifiedLines = 4;

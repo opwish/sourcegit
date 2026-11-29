@@ -27,6 +27,8 @@
       <Color x:Key="Color.Diff.EmptyBG">#10000000</Color>
       <Color x:Key="Color.Diff.AddedBG">#FFCDE7FB</Color>
       <Color x:Key="Color.Diff.DeletedBG">#FFFFDCC2</Color>
+      <Color x:Key="Color.Diff.AddedFG">#FF0A7A2F</Color>
+      <Color x:Key="Color.Diff.DeletedFG">#FFB42318</Color>
       <Color x:Key="Color.Diff.AddedHighlight">#FF9CCBF2</Color>
       <Color x:Key="Color.Diff.DeletedHighlight">#FFFFB877</Color>
       <Color x:Key="Color.Diff.BlockBorderHighlight">DarkCyan</Color>
@@ -62,6 +64,8 @@
       <Color x:Key="Color.Diff.EmptyBG">#3C000000</Color>
       <Color x:Key="Color.Diff.AddedBG">#FF1F4E79</Color>
       <Color x:Key="Color.Diff.DeletedBG">#FF8A4A1F</Color>
+      <Color x:Key="Color.Diff.AddedFG">#FF4EC9B0</Color>
+      <Color x:Key="Color.Diff.DeletedFG">#FFE06C6C</Color>
       <Color x:Key="Color.Diff.AddedHighlight">#FF3B82C4</Color>
       <Color x:Key="Color.Diff.DeletedHighlight">#FFC27833</Color>
       <Color x:Key="Color.Diff.BlockBorderHighlight">DarkCyan</Color>
@@ -99,6 +103,8 @@
   <SolidColorBrush x:Key="Brush.Diff.EmptyBG" Color="{DynamicResource Color.Diff.EmptyBG}"/>
   <SolidColorBrush x:Key="Brush.Diff.AddedBG" Color="{DynamicResource Color.Diff.AddedBG}"/>
   <SolidColorBrush x:Key="Brush.Diff.DeletedBG" Color="{DynamicResource Color.Diff.DeletedBG}"/>
+  <SolidColorBrush x:Key="Brush.Diff.AddedFG" Color="{DynamicResource Color.Diff.AddedFG}"/>
+  <SolidColorBrush x:Key="Brush.Diff.DeletedFG" Color="{DynamicResource Color.Diff.DeletedFG}"/>
   <SolidColorBrush x:Key="Brush.Diff.AddedHighlight" Color="{DynamicResource Color.Diff.AddedHighlight}"/>
   <SolidColorBrush x:Key="Brush.Diff.DeletedHighlight" Color="{DynamicResource Color.Diff.DeletedHighlight}"/>
   <SolidColorBrush x:Key="Brush.Diff.BlockBorderHighlight" Color="{DynamicResource Color.Diff.BlockBorderHighlight}"/>

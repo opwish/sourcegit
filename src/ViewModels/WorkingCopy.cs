@@ -452,6 +452,11 @@ namespace SourceGit.ViewModels
                 _repo.ShowPopup(new Discard(_repo, changes, next));
         }
 
+        private void DiscardFile(Models.Change change)
+        {
+            Discard(new List<Models.Change> { change }, null);
+        }
+
         public void ClearFilter()
         {
             Filter = string.Empty;
@@ -878,7 +883,7 @@ namespace SourceGit.ViewModels
             else if (change.IsConflicted)
                 DetailContext = new Conflict(_repo, this, change);
             else
-                DetailContext = new DiffContext(_repo.FullPath, new Models.DiffOption(change, isUnstaged), _detailContext as DiffContext);
+                DetailContext = new DiffContext(_repo.FullPath, new Models.DiffOption(change, isUnstaged), _detailContext as DiffContext, change, DiscardFile);
         }
 
         private bool IsChanged(List<Models.Change> old, List<Models.Change> cur)

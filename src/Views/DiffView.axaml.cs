@@ -82,6 +82,23 @@ namespace SourceGit.Views
                 vm.CheckSettings();
         }
 
+        private void OnDiscardFile(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.DiffContext { CanDiscardFile: true } vm)
+                vm.DiscardFile();
+
+            e.Handled = true;
+        }
+
+        private async void OnDiscardSelectedLines(object sender, RoutedEventArgs e)
+        {
+            var view = this.FindDescendantOfType<TextDiffView>();
+            if (view != null)
+                await view.DiscardSelectedLinesAsync();
+
+            e.Handled = true;
+        }
+
         private void OnOpenSubmoduleRevisionCompare(object sender, RoutedEventArgs e)
         {
             if (sender is Button { DataContext: Models.SubmoduleDiff diff } && diff.CanOpenDetails)

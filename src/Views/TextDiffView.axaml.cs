@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -1019,6 +1020,18 @@ namespace SourceGit.Views
             return true;
         }
 
+        public async Task<bool> DiscardSelectedLinesAsync()
+        {
+            if (DataContext is not ViewModels.TextDiffContext { Option: { IsLocalChange: true, IsUnstaged: true } } vm)
+                return false;
+
+            if (!TryGetSelectedPatchRange(out var startIdx, out var endIdx, out var isCombined, out var isOldSide))
+                return false;
+
+            var chunk = new ViewModels.TextDiffSelectedChunk(0, 0, startIdx, endIdx, isCombined, isOldSide);
+            return await TextDiffView.ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
+        }
+
         private async Task CopyAsPatchAsync()
         {
             if (DataContext is not ViewModels.TextDiffContext { Data: { } diff, Option: { } option })
@@ -1750,6 +1763,20 @@ namespace SourceGit.Views
                 return;
 
             await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
+        }
+
+        public async Task<bool> DiscardSelectedLinesAsync()
+        {
+            foreach (var presenter in this.GetVisualDescendants().OfType<ThemedTextDiffPresenter>())
+            {
+                if (await presenter.DiscardSelectedLinesAsync())
+                    return true;
+            }
+
+            if (DataContext is ViewModels.TextDiffContext { Option: { IsLocalChange: true, IsUnstaged: true }, SelectedChunk: { } chunk } vm)
+                return await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
+
+            return false;
         }
 
         private ViewModels.TextDiffSelectedChunk _selectedChunk = null;
