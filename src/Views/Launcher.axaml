@@ -96,33 +96,44 @@
       </Button>
 
       <!-- Workspace Dropdown Menu -->
-      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-        <Button Classes="icon_button" VerticalAlignment="Bottom" Margin="0,0,0,1" Click="OnOpenWorkspaceMenu" HotKey="{OnPlatform Ctrl+Alt+P, macOS=⌘+Alt+P}">
-          <ToolTip.Tip>
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Text="{DynamicResource Text.Workspace}" FontWeight="Bold" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
-              <TextBlock Text="{Binding ActiveWorkspace.Name}"/>
-              <TextBlock Margin="16,0,0,0"
-                         Text="{OnPlatform Ctrl+Alt+P, macOS=⌘+Alt+P}"
-                         FontSize="11"
-                         Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
-                         VerticalAlignment="Center"/>
-            </StackPanel>
-          </ToolTip.Tip>
+      <Button Grid.Column="1"
+              Classes="icon_button"
+              Height="30"
+              Padding="6,0,6,0"
+              VerticalAlignment="Bottom"
+              Margin="0,0,0,1"
+              Click="OnOpenWorkspaceMenu"
+              HotKey="{OnPlatform Ctrl+Alt+P, macOS=⌘+Alt+P}">
+        <ToolTip.Tip>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{DynamicResource Text.Workspace}" FontWeight="Bold" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
+            <TextBlock Text="{Binding ActiveWorkspace.Name}"/>
+            <TextBlock Margin="16,0,0,0"
+                       Text="{OnPlatform Ctrl+Alt+P, macOS=⌘+Alt+P}"
+                       FontSize="11"
+                       Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
+                       VerticalAlignment="Center"/>
+          </StackPanel>
+        </ToolTip.Tip>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Path Width="14" Height="14"
                 Data="{StaticResource Icons.Workspace}"
                 Fill="{Binding ActiveWorkspace.Brush}"/>
-        </Button>
-
-        <TextBlock Classes="small"
-                   Margin="4,0,0,8"
-                   VerticalAlignment="Bottom"
-                   IsHitTestVisible="False"
-                   Foreground="{DynamicResource Brush.FG2}">
-          <Run Text="{DynamicResource Text.Workspace}"/>
-          <Run Text="{Binding ActiveWorkspace.Name}"/>
-        </TextBlock>
-      </StackPanel>
+          <Border Height="18"
+                  CornerRadius="9"
+                  Padding="6,0"
+                  Margin="6,0,0,0"
+                  VerticalAlignment="Center"
+                  Background="{DynamicResource Brush.Badge}">
+            <TextBlock Classes="small"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource Brush.BadgeFG}">
+              <Run Text="{DynamicResource Text.Workspace}"/>
+              <Run Text="{Binding ActiveWorkspace.Name}"/>
+            </TextBlock>
+          </Border>
+        </StackPanel>
+      </Button>
 
       <!-- Pages Switcher Toggle Button -->
       <Button Grid.Column="2" Classes="icon_button" VerticalAlignment="Bottom" Margin="0,0,0,1" Click="OnOpenPagesCommandPalette" HotKey="{OnPlatform Ctrl+P, macOS=⌘+P}">

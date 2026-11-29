@@ -60,7 +60,7 @@ namespace SourceGit.ViewModels
 
         private static void RefreshWorkspaceTag(RepositoryNode node)
         {
-            node.RefreshWorkspace();
+            node.RefreshWorkspaces();
             foreach (var child in node.SubNodes)
                 RefreshWorkspaceTag(child);
         }

@@ -85,31 +85,36 @@ namespace SourceGit.ViewModels
         }
 
         [JsonIgnore]
-        public Workspace Workspace
+        public IReadOnlyList<Workspace> Workspaces
         {
             get
             {
                 if (!IsRepository)
-                    return null;
+                    return [];
 
                 var path = NormalizePath(Id);
                 var active = App.GetLauncher()?.ActiveWorkspace;
+                var result = new List<Workspace>();
+
                 if (Contains(active, path))
-                    return active;
+                    result.Add(active);
 
                 foreach (var workspace in Preferences.Instance.Workspaces)
                 {
+                    if (workspace == active)
+                        continue;
+
                     if (Contains(workspace, path))
-                        return workspace;
+                        result.Add(workspace);
                 }
 
-                return null;
+                return result;
             }
         }
 
-        public void RefreshWorkspace()
+        public void RefreshWorkspaces()
         {
-            OnPropertyChanged(nameof(Workspace));
+            OnPropertyChanged(nameof(Workspaces));
         }
 
         private static bool Contains(Workspace workspace, string path)
