@@ -47,5 +47,5 @@ src/Properties/launchSettings.json
 *.lscache
 
 # Local build deliverables
-build_version/*.app/
+/SourceGit-dev.app/
 .build_version
