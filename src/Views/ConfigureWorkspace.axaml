@@ -37,7 +37,7 @@
     </Grid>
 
     <!-- BODY -->
-    <Grid Grid.Row="1" ColumnDefinitions="200,16,256" MinHeight="340" Margin="8">
+    <Grid Grid.Row="1" ColumnDefinitions="200,16,256" MinHeight="420" Margin="8">
       <Border Grid.Column="0"
               BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}"
               Background="{DynamicResource Brush.Contents}">
@@ -118,7 +118,7 @@
       <ContentControl Grid.Column="2" Content="{Binding Selected}">
         <ContentControl.DataTemplates>
           <DataTemplate DataType="vm:Workspace">
-            <Grid RowDefinitions="30,32,30,32,30,Auto,32">
+            <Grid RowDefinitions="30,32,30,32,30,32,30,32,30,Auto,32">
               <TextBlock Grid.Row="0" Margin="0,0,0,4" Text="{DynamicResource Text.ConfigureWorkspace.Name}" VerticalAlignment="Bottom"/>
               <TextBox Grid.Row="1" CornerRadius="3" Height="28" Text="{Binding Name, Mode=TwoWay}"/>
 
@@ -131,10 +131,16 @@
                 </TextBox.InnerRightContent>
               </TextBox>
 
-              <TextBlock Grid.Row="4" Margin="0,0,0,4" Text="{DynamicResource Text.ConfigureWorkspace.Color}" VerticalAlignment="Bottom"/>
-              <v:ColorPicker Grid.Row="5" HorizontalAlignment="Left" Value="{Binding Color, Mode=TwoWay}"/>
+              <TextBlock Grid.Row="4" Margin="0,0,0,4" Text="{DynamicResource Text.Configure.User}" VerticalAlignment="Bottom"/>
+              <TextBox Grid.Row="5" CornerRadius="3" Height="28" Text="{Binding UserName, Mode=TwoWay}"/>
 
-              <CheckBox Grid.Row="6"
+              <TextBlock Grid.Row="6" Margin="0,0,0,4" Text="{DynamicResource Text.Configure.Email}" VerticalAlignment="Bottom"/>
+              <TextBox Grid.Row="7" CornerRadius="3" Height="28" Text="{Binding UserEmail, Mode=TwoWay}"/>
+
+              <TextBlock Grid.Row="8" Margin="0,0,0,4" Text="{DynamicResource Text.ConfigureWorkspace.Color}" VerticalAlignment="Bottom"/>
+              <v:ColorPicker Grid.Row="9" HorizontalAlignment="Left" Value="{Binding Color, Mode=TwoWay}"/>
+
+              <CheckBox Grid.Row="10"
                         Content="{DynamicResource Text.ConfigureWorkspace.Restore}"
                         IsChecked="{Binding RestoreOnStartup, Mode=TwoWay}"/>
             </Grid>

@@ -26,6 +26,7 @@ namespace SourceGit.ViewModels
                 _instance.PrepareShellOrTerminal();
                 _instance.PrepareExternalDiffMergeTool();
                 _instance.PrepareWorkspaces();
+                Commands.Command.SetWorkspaceUserResolver(GetWorkspaceUser);
 
                 return _instance;
             }
@@ -537,6 +538,53 @@ namespace SourceGit.ViewModels
             var first = Workspaces[0];
             first.IsActive = true;
             return first;
+        }
+
+        private static (string Name, string Email) GetWorkspaceUser(string repository)
+        {
+            var pref = Instance;
+            var normalized = NormalizeRepositoryPath(repository);
+
+            var active = pref.GetActiveWorkspace();
+            if (ContainsRepository(active, normalized))
+                return (active.UserName, active.UserEmail);
+
+            foreach (var workspace in pref.Workspaces)
+            {
+                if (ContainsRepository(workspace, normalized))
+                    return (workspace.UserName, workspace.UserEmail);
+            }
+
+            return (string.Empty, string.Empty);
+        }
+
+        private static bool ContainsRepository(Workspace workspace, string normalized)
+        {
+            if (workspace == null || string.IsNullOrEmpty(normalized))
+                return false;
+
+            foreach (var path in workspace.Repositories)
+            {
+                if (NormalizeRepositoryPath(path).Equals(normalized, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static string NormalizeRepositoryPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return string.Empty;
+
+            try
+            {
+                return Path.GetFullPath(path).Replace('\\', '/').TrimEnd('/');
+            }
+            catch
+            {
+                return path.Replace('\\', '/').TrimEnd('/');
+            }
         }
 
         public void AddNode(RepositoryNode node, RepositoryNode to, bool save)

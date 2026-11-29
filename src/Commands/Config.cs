@@ -78,6 +78,13 @@ namespace SourceGit.Commands
             return rs.StdOut.Trim();
         }
 
+        public string GetLocal(string key)
+        {
+            SkipGitUserOverride = true;
+            Args = $"config --local --get {key}";
+            return ReadToEnd().StdOut.Trim();
+        }
+
         public async Task<bool> SetAsync(string key, string value, bool allowEmpty = false)
         {
             var scope = _isLocal ? "--local" : "--global";
@@ -87,7 +94,11 @@ namespace SourceGit.Commands
             else
                 Args = $"config {scope} {key} {value.Quoted()}";
 
-            return await ExecAsync().ConfigureAwait(false);
+            var success = await ExecAsync().ConfigureAwait(false);
+            if (success && _isLocal)
+                ClearLocalGitUserCache(WorkingDirectory);
+
+            return success;
         }
 
         private bool _isLocal = false;

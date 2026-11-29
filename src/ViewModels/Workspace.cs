@@ -52,6 +52,18 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _defaultCloneDir, value);
         }
 
+        public string UserName
+        {
+            get => _userName;
+            set => SetProperty(ref _userName, value);
+        }
+
+        public string UserEmail
+        {
+            get => _userEmail;
+            set => SetProperty(ref _userEmail, value);
+        }
+
         public IBrush Brush
         {
             get => new SolidColorBrush(_color);
@@ -62,5 +74,7 @@ namespace SourceGit.ViewModels
         private bool _isActive = false;
         private bool _restoreOnStartup = true;
         private string _defaultCloneDir = string.Empty;
+        private string _userName = string.Empty;
+        private string _userEmail = string.Empty;
     }
 }

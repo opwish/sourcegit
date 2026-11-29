@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -36,6 +37,28 @@ namespace SourceGit.Commands
         public CancellationToken CancellationToken { get; set; } = CancellationToken.None;
         public bool RaiseError { get; set; } = true;
         public Models.ICommandLog Log { get; set; } = null;
+
+        /// <summary>
+        ///     Used by git config probing commands to avoid recursive workspace identity injection.
+        /// </summary>
+        public bool SkipGitUserOverride { get; set; } = false;
+
+        public static void SetWorkspaceUserResolver(Func<string, (string Name, string Email)> resolver)
+        {
+            _workspaceUserResolver = resolver;
+            ClearLocalGitUserCache();
+        }
+
+        public static void ClearLocalGitUserCache(string repository = null)
+        {
+            lock (_localGitUserCacheLock)
+            {
+                if (string.IsNullOrEmpty(repository))
+                    _localGitUserCache.Clear();
+                else
+                    _localGitUserCache.Remove(NormalizeRepositoryPath(repository));
+            }
+        }
 
         public async Task<bool> ExecAsync()
         {
@@ -188,6 +211,7 @@ namespace SourceGit.Commands
                     break;
             }
 
+            AppendGitIdentity(builder);
             builder.Append(Args);
 
             var start = new ProcessStartInfo();
@@ -229,6 +253,55 @@ namespace SourceGit.Commands
             return start;
         }
 
+        private void AppendGitIdentity(StringBuilder builder)
+        {
+            if (SkipGitUserOverride || _workspaceUserResolver == null || string.IsNullOrWhiteSpace(WorkingDirectory))
+                return;
+
+            var workspaceUser = _workspaceUserResolver(WorkingDirectory);
+            if (string.IsNullOrWhiteSpace(workspaceUser.Name) && string.IsNullOrWhiteSpace(workspaceUser.Email))
+                return;
+
+            var localUser = GetLocalGitUser(WorkingDirectory);
+            if (!string.IsNullOrWhiteSpace(workspaceUser.Name) && string.IsNullOrWhiteSpace(localUser.Name))
+                builder.Append($"-c user.name={workspaceUser.Name.Quoted()} ");
+            if (!string.IsNullOrWhiteSpace(workspaceUser.Email) && string.IsNullOrWhiteSpace(localUser.Email))
+                builder.Append($"-c user.email={workspaceUser.Email.Quoted()} ");
+        }
+
+        private static (string Name, string Email) GetLocalGitUser(string repository)
+        {
+            var key = NormalizeRepositoryPath(repository);
+            lock (_localGitUserCacheLock)
+            {
+                if (_localGitUserCache.TryGetValue(key, out var cached))
+                    return cached;
+            }
+
+            var config = new Config(repository) { SkipGitUserOverride = true };
+            var user = (Name: config.GetLocal("user.name"), Email: config.GetLocal("user.email"));
+
+            lock (_localGitUserCacheLock)
+                _localGitUserCache[key] = user;
+
+            return user;
+        }
+
+        private static string NormalizeRepositoryPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return string.Empty;
+
+            try
+            {
+                return Path.GetFullPath(path).Replace('\\', '/').TrimEnd('/');
+            }
+            catch
+            {
+                return path.Replace('\\', '/').TrimEnd('/');
+            }
+        }
+
         protected void RaiseException(string error)
         {
             Models.Notification.Send(Context, error, true);
@@ -265,5 +338,9 @@ namespace SourceGit.Commands
 
         [GeneratedRegex(@"\d+%")]
         private static partial Regex REG_PROGRESS();
+
+        private static Func<string, (string Name, string Email)> _workspaceUserResolver = null;
+        private static readonly Dictionary<string, (string Name, string Email)> _localGitUserCache = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly object _localGitUserCacheLock = new();
     }
 }
