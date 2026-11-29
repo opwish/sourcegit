@@ -273,10 +273,19 @@ namespace SourceGit.ViewModels
             _repo.PropertyChanged += OnRepositoryPropertyChanged;
         }
 
-        public void OpenWorkingCopy()
+        public void ShowWorkingCopyDiff()
         {
-            _repo.SelectedViewIndex = 1;
+            var head = _commits.Find(x => x.SHA.Equals(_currentBranch?.Head, StringComparison.Ordinal)) ??
+                       _commits.Find(x => x.IsCurrentHead);
+            if (head == null)
+                return;
+
+            _isShowingWorkingCopyDiff = true;
+            _ignoreSelectionChange = true;
             SelectedCommits = [];
+            DetailContext = new RevisionCompare(_repo, head, null);
+            _ignoreSelectionChange = false;
+            IsCollapseDetails = false;
         }
 
         public bool HasShowFlag(Models.HistoryShowFlags flag)
@@ -568,6 +577,8 @@ namespace SourceGit.ViewModels
             if (_ignoreSelectionChange)
                 return;
 
+            _isShowingWorkingCopyDiff = false;
+
             if (_selectedCommits.Count == 0)
             {
                 _searchCommitContext.Selected = null;
@@ -614,6 +625,9 @@ namespace SourceGit.ViewModels
             OnPropertyChanged(nameof(LocalChangesCount));
             OnPropertyChanged(nameof(HasLocalChanges));
             RefreshDisplayCommits();
+
+            if (_isShowingWorkingCopyDiff)
+                ShowWorkingCopyDiff();
         }
 
         private void RefreshDisplayCommits()
@@ -660,6 +674,7 @@ namespace SourceGit.ViewModels
         private Models.Bisect _bisect = null;
         private object _detailContext = Models.Null.Instance;
         private bool _ignoreSelectionChange = false;
+        private bool _isShowingWorkingCopyDiff = false;
 
         private bool _isSearchingCommits = false;
         private SearchCommitContext _searchCommitContext = null;

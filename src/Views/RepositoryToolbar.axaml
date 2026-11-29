@@ -48,14 +48,14 @@
         </Grid>
       </Button>
 
-      <TextBlock MinWidth="30" Margin="2,0,6,0"
+      <TextBlock MinWidth="18" Margin="2,0,2,0"
                  TextAlignment="Center" VerticalAlignment="Center"
                  FontSize="12" FontWeight="Bold"
                  Foreground="#0A7A2F"
                  Text="{Binding CurrentBranch?.Behind, Mode=OneWay, Converter={x:Static c:ListConverters.ToBehindText}}"
                  IsVisible="{Binding CurrentBranch?.Behind, Mode=OneWay, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}"/>
 
-      <Button Classes="icon_button" Width="32" Margin="10,0,0,0" Tapped="Push">
+      <Button Classes="icon_button" Width="32" Margin="4,0,0,0" Tapped="Push">
         <ToolTip.Tip>
           <StackPanel Orientation="Vertical">
             <TextBlock Text="{DynamicResource Text.Push}"/>
@@ -68,14 +68,14 @@
         </Grid>
       </Button>
 
-      <TextBlock MinWidth="30" Margin="2,0,6,0"
+      <TextBlock MinWidth="18" Margin="2,0,2,0"
                  TextAlignment="Center" VerticalAlignment="Center"
                  FontSize="12" FontWeight="Bold"
                  Foreground="#0A7A2F"
                  Text="{Binding CurrentBranch?.Ahead, Mode=OneWay, Converter={x:Static c:ListConverters.ToAheadText}}"
                  IsVisible="{Binding CurrentBranch?.Ahead, Mode=OneWay, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}"/>
 
-      <Button Classes="icon_button" Width="32" Margin="10,0,0,0" Tapped="AddAndCommit" IsVisible="{Binding !IsBare}">
+      <Button Classes="icon_button" Width="32" Margin="4,0,0,0" Tapped="AddAndCommit" IsVisible="{Binding !IsBare}">
         <ToolTip.Tip>
           <StackPanel Orientation="Vertical">
             <TextBlock Text="{DynamicResource Text.ConfirmEmptyCommit.StageAllThenCommit}" FontWeight="Bold"/>

@@ -811,7 +811,7 @@ namespace SourceGit.Views
         private void OnWorkingCopyPointerPressed(object sender, PointerPressedEventArgs e)
         {
             if (DataContext is ViewModels.Histories histories)
-                histories.OpenWorkingCopy();
+                histories.ShowWorkingCopyDiff();
 
             e.Handled = true;
         }
