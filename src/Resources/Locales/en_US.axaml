@@ -578,6 +578,8 @@
   <x:String x:Key="Text.Diff.StageSelectedLines" xml:space="preserve">Stage Selected Lines</x:String>
   <x:String x:Key="Text.Diff.UnstageSelectedLines" xml:space="preserve">Unstage Selected Lines</x:String>
   <x:String x:Key="Text.Diff.DiscardSelectedLines" xml:space="preserve">Discard Selected Lines</x:String>
+  <x:String x:Key="Text.Diff.UndoLine" xml:space="preserve">Undo Line</x:String>
+  <x:String x:Key="Text.Diff.UndoFile" xml:space="preserve">Undo File</x:String>
   <x:String x:Key="Text.Init" xml:space="preserve">Initialize Repository</x:String>
   <x:String x:Key="Text.Init.CommandTip" xml:space="preserve">Do you want to run `git init` command under this path?</x:String>
   <x:String x:Key="Text.Init.ErrorMessageTip" xml:space="preserve">Open repository failed. Reason:  </x:String>
