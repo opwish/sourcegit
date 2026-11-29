@@ -591,6 +591,7 @@
   <x:String x:Key="Text.OpenLocalRepository.Path" xml:space="preserve">Dossier :</x:String>
   <x:String x:Key="Text.Optional" xml:space="preserve">Optionnel.</x:String>
   <x:String x:Key="Text.PageTabBar.New" xml:space="preserve">Créer un nouvel onglet</x:String>
+  <x:String x:Key="Text.Launcher.VerticalTabs.Search" xml:space="preserve">Search repositories</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.Close" xml:space="preserve">Fermer l'onglet</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseBelow" xml:space="preserve">Fermer les onglets en dessous</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseOther" xml:space="preserve">Fermer les autres onglets</x:String>

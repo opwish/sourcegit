@@ -647,6 +647,7 @@
   <x:String x:Key="Text.OpenLocalRepository.Path" xml:space="preserve">Carpeta:</x:String>
   <x:String x:Key="Text.Optional" xml:space="preserve">Opcional.</x:String>
   <x:String x:Key="Text.PageTabBar.New" xml:space="preserve">Crea una pestanya nova</x:String>
+  <x:String x:Key="Text.Launcher.VerticalTabs.Search" xml:space="preserve">Search repositories</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.Close" xml:space="preserve">Tanca la pestanya</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseOther" xml:space="preserve">Tanca les altres pestanyes</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseRight" xml:space="preserve">Tanca les pestanyes de la dreta</x:String>

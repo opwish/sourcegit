@@ -657,6 +657,7 @@
   <x:String x:Key="Text.OpenLocalRepository.Path" xml:space="preserve">Каталог:</x:String>
   <x:String x:Key="Text.Optional" xml:space="preserve">Необязательно.</x:String>
   <x:String x:Key="Text.PageTabBar.New" xml:space="preserve">Создать новую вкладку</x:String>
+  <x:String x:Key="Text.Launcher.VerticalTabs.Search" xml:space="preserve">Search repositories</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.Close" xml:space="preserve">Закрыть вкладку</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseBelow" xml:space="preserve">Закрыть вкладки ниже</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.CloseOther" xml:space="preserve">Закрыть другие вкладки</x:String>
