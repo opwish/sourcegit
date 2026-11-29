@@ -1022,7 +1022,10 @@ namespace SourceGit.Views
 
         public async Task<bool> DiscardSelectedLinesAsync()
         {
-            if (DataContext is not ViewModels.TextDiffContext { Option: { IsLocalChange: true, IsUnstaged: true } } vm)
+            if (DataContext is not ViewModels.TextDiffContext vm)
+                return false;
+
+            if (vm.Option.IsLocalChange && !vm.Option.IsUnstaged)
                 return false;
 
             if (!TryGetSelectedPatchRange(out var startIdx, out var endIdx, out var isCombined, out var isOldSide))
@@ -1703,11 +1706,18 @@ namespace SourceGit.Views
             bool revert,
             string extra)
         {
-            if (vm?.Data == null || vm.Option == null || !vm.Option.IsLocalChange)
+            if (vm?.Data == null || vm.Option == null)
                 return false;
 
-            if (requireUnstaged != vm.Option.IsUnstaged)
+            if (vm.Option.IsLocalChange)
+            {
+                if (requireUnstaged != vm.Option.IsUnstaged)
+                    return false;
+            }
+            else if (!revert)
+            {
                 return false;
+            }
 
             var startIdx = chunk.StartIdx;
             var endIdx = chunk.EndIdx;
@@ -1773,10 +1783,13 @@ namespace SourceGit.Views
                     return true;
             }
 
-            if (DataContext is ViewModels.TextDiffContext { Option: { IsLocalChange: true, IsUnstaged: true }, SelectedChunk: { } chunk } vm)
-                return await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
+            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk } vm)
+                return false;
 
-            return false;
+            if (vm.Option.IsLocalChange && !vm.Option.IsUnstaged)
+                return false;
+
+            return await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
         }
 
         private ViewModels.TextDiffSelectedChunk _selectedChunk = null;

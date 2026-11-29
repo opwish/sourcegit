@@ -57,17 +57,22 @@ namespace SourceGit.ViewModels
 
         public bool IsUnstaged => _option.IsUnstaged;
 
-        public bool CanDiscardFile => IsLocalChange && IsUnstaged && _discardFile != null;
+        public bool CanDiscardFile => (IsLocalChange && IsUnstaged && _discardFile != null) ||
+                                      (!IsLocalChange && _revertFile != null);
 
-        public bool CanDiscardSelectedLines => IsLocalChange && IsUnstaged && IsTextDiff;
+        public bool CanDiscardSelectedLines => IsTextDiff &&
+                                               ((IsLocalChange && IsUnstaged) ||
+                                                (!IsLocalChange && _revertFile != null));
 
         public DiffContext(string repo, Models.DiffOption option, DiffContext previous = null,
-            Models.Change change = null, Action<Models.Change> discardFile = null)
+            Models.Change change = null, Action<Models.Change> discardFile = null,
+            Func<Task<bool>> revertFile = null)
         {
             _repo = repo;
             _option = option;
             _change = change ?? previous?._change;
             _discardFile = discardFile ?? previous?._discardFile;
+            _revertFile = revertFile ?? previous?._revertFile;
 
             if (previous != null)
             {
@@ -105,9 +110,18 @@ namespace SourceGit.ViewModels
             new Commands.DiffTool(_repo, _option).Open();
         }
 
-        public void DiscardFile()
+        public async Task<bool> DiscardFileAsync()
         {
-            _discardFile?.Invoke(_change);
+            if (_discardFile != null)
+            {
+                _discardFile.Invoke(_change);
+                return true;
+            }
+
+            if (_revertFile != null)
+                return await _revertFile().ConfigureAwait(false);
+
+            return false;
         }
 
         public void CheckSettings()
@@ -405,6 +419,7 @@ namespace SourceGit.ViewModels
         private readonly Models.DiffOption _option = null;
         private readonly Models.Change _change = null;
         private readonly Action<Models.Change> _discardFile = null;
+        private readonly Func<Task<bool>> _revertFile = null;
         private int _oldMode = 0;
         private int _newMode = 0;
         private int _unifiedLines = 4;
