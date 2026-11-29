@@ -90,6 +90,15 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private async void OnStageSelectedLines(object sender, RoutedEventArgs e)
+        {
+            var view = this.FindDescendantOfType<TextDiffView>();
+            if (view != null)
+                await view.StageSelectedLinesAsync();
+
+            e.Handled = true;
+        }
+
         private async void OnDiscardSelectedLines(object sender, RoutedEventArgs e)
         {
             var view = this.FindDescendantOfType<TextDiffView>();

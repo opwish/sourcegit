@@ -29,6 +29,12 @@ namespace SourceGit.ViewModels
         public Models.DiffOption Option => _option;
         public Models.TextDiff Data => _data;
 
+        public bool CanStageSelectedLines => _option.IsUnstaged || _option.IsWorktreeCompare;
+
+        public bool CanUnstageSelectedLines => _option.IsLocalChange && !_option.IsUnstaged;
+
+        public bool CanDiscardSelectedLines => _option.IsUnstaged || _option.IsWorktreeCompare;
+
         public Vector ScrollOffset
         {
             get => _scrollOffset;

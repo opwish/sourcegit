@@ -711,22 +711,17 @@ namespace SourceGit.Views
                 if (patch.IsValid)
                 {
                     var chunk = new ViewModels.TextDiffSelectedChunk(0, 0, startIdx, endIdx, isCombined, isOldSide);
-                    if (option.IsLocalChange && option.IsUnstaged)
+                    if ((option.IsLocalChange && option.IsUnstaged) || option.IsWorktreeCompare)
                     {
                         menu.Items.Add(CreateLineActionMenuItem("Diff.StageSelectedLines", "Icons.File.Add",
-                            async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, false, "--cache --index")));
+                            async () => await ApplySelectedLinesAsync(ctx, chunk, false)));
                         menu.Items.Add(CreateLineActionMenuItem("Diff.DiscardSelectedLines", "Icons.Undo",
-                            async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, true, "--reverse")));
+                            async () => await ApplySelectedLinesAsync(ctx, chunk, true)));
                     }
                     else if (option.IsLocalChange)
                     {
                         menu.Items.Add(CreateLineActionMenuItem("Diff.UnstageSelectedLines", "Icons.File.Remove",
                             async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, false, true, "--cache --index --reverse")));
-                    }
-                    else if (option.IsWorktreeCompare)
-                    {
-                        menu.Items.Add(CreateLineActionMenuItem("Diff.DiscardSelectedLines", "Icons.Undo",
-                            async () => await TextDiffView.ApplyPatchAsync(this, ctx, chunk, true, true, "--reverse")));
                     }
                 }
             }
@@ -1029,22 +1024,40 @@ namespace SourceGit.Views
             return true;
         }
 
-        public async Task<bool> DiscardSelectedLinesAsync()
+        public Task<bool> StageSelectedLinesAsync()
+        {
+            return ApplySelectedLinesAsync(false);
+        }
+
+        public Task<bool> DiscardSelectedLinesAsync()
+        {
+            return ApplySelectedLinesAsync(true);
+        }
+
+        private async Task<bool> ApplySelectedLinesAsync(bool revert)
         {
             if (DataContext is not ViewModels.TextDiffContext vm)
                 return false;
 
-            if (vm.Option.IsLocalChange && !vm.Option.IsUnstaged)
-                return false;
-
-            if (!vm.Option.IsLocalChange && !vm.Option.IsWorktreeCompare)
+            if ((vm.Option.IsLocalChange && !vm.Option.IsUnstaged) || (!vm.Option.IsLocalChange && !vm.Option.IsWorktreeCompare))
                 return false;
 
             if (!TryGetSelectedPatchRange(out var startIdx, out var endIdx, out var isCombined, out var isOldSide))
                 return false;
 
             var chunk = new ViewModels.TextDiffSelectedChunk(0, 0, startIdx, endIdx, isCombined, isOldSide);
-            return await TextDiffView.ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
+            return await ApplySelectedLinesAsync(vm, chunk, revert);
+        }
+
+        private async Task<bool> ApplySelectedLinesAsync(ViewModels.TextDiffContext vm, ViewModels.TextDiffSelectedChunk chunk, bool revert)
+        {
+            string extra;
+            if (vm.Option.IsWorktreeCompare)
+                extra = revert ? "--reverse" : "--cached";
+            else
+                extra = revert ? "--reverse" : "--cache --index";
+
+            return await TextDiffView.ApplyPatchAsync(this, vm, chunk, true, revert, extra);
         }
 
         private async Task CopyAsPatchAsync()
@@ -1726,7 +1739,7 @@ namespace SourceGit.Views
                 if (requireUnstaged != vm.Option.IsUnstaged)
                     return false;
             }
-            else if (!revert || !vm.Option.IsWorktreeCompare)
+            else if (!vm.Option.IsWorktreeCompare)
             {
                 return false;
             }
@@ -1768,7 +1781,8 @@ namespace SourceGit.Views
             if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk } vm)
                 return;
 
-            await ApplyPatchAsync(this, vm, chunk, true, false, "--cache --index");
+            var extra = vm.Option.IsWorktreeCompare ? "--cached" : "--cache --index";
+            await ApplyPatchAsync(this, vm, chunk, true, false, extra);
         }
 
         private async void OnUnstageChunk(object _1, RoutedEventArgs _2)
@@ -1787,6 +1801,24 @@ namespace SourceGit.Views
             await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");
         }
 
+        public async Task<bool> StageSelectedLinesAsync()
+        {
+            foreach (var presenter in this.GetVisualDescendants().OfType<ThemedTextDiffPresenter>())
+            {
+                if (await presenter.StageSelectedLinesAsync())
+                    return true;
+            }
+
+            if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk } vm)
+                return false;
+
+            if ((vm.Option.IsLocalChange && !vm.Option.IsUnstaged) || (!vm.Option.IsLocalChange && !vm.Option.IsWorktreeCompare))
+                return false;
+
+            var extra = vm.Option.IsWorktreeCompare ? "--cached" : "--cache --index";
+            return await ApplyPatchAsync(this, vm, chunk, true, false, extra);
+        }
+
         public async Task<bool> DiscardSelectedLinesAsync()
         {
             foreach (var presenter in this.GetVisualDescendants().OfType<ThemedTextDiffPresenter>())
@@ -1798,10 +1830,7 @@ namespace SourceGit.Views
             if (DataContext is not ViewModels.TextDiffContext { SelectedChunk: { } chunk } vm)
                 return false;
 
-            if (vm.Option.IsLocalChange && !vm.Option.IsUnstaged)
-                return false;
-
-            if (!vm.Option.IsLocalChange && !vm.Option.IsWorktreeCompare)
+            if ((vm.Option.IsLocalChange && !vm.Option.IsUnstaged) || (!vm.Option.IsLocalChange && !vm.Option.IsWorktreeCompare))
                 return false;
 
             return await ApplyPatchAsync(this, vm, chunk, true, true, "--reverse");

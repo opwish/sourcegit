@@ -224,14 +224,23 @@
                     Margin="4,4,2,4"
                     VerticalAlignment="Stretch"
                     Background="{DynamicResource Brush.Border2}"
-                    IsVisible="{Binding CanDiscardFile}"/>
+                    IsVisible="{Binding CanShowLocalActions}"/>
+
+            <Button x:Name="BtnStageSelectedLines"
+                    Classes="icon_button"
+                    Width="28"
+                    Click="OnStageSelectedLines"
+                    IsVisible="{Binding CanStageSelectedLines}"
+                    ToolTip.Tip="{DynamicResource Text.Diff.StageSelectedLines}">
+              <Path Width="12" Height="12" Stretch="Uniform" Margin="0,6,0,0" Data="{StaticResource Icons.File.Add}"/>
+            </Button>
 
             <Button x:Name="BtnDiscardSelectedLines"
                     Classes="icon_button"
                     Width="28"
                     Click="OnDiscardSelectedLines"
                     IsVisible="{Binding CanDiscardSelectedLines}"
-                    ToolTip.Tip="{DynamicResource Text.Diff.UndoLine}">
+                    ToolTip.Tip="{DynamicResource Text.Diff.DiscardSelectedLines}">
               <Path Width="12" Height="12" Stretch="Uniform" Margin="0,6,0,0" Data="{StaticResource Icons.Undo}"/>
             </Button>
 
@@ -240,7 +249,7 @@
                     Width="28"
                     Click="OnDiscardFile"
                     IsVisible="{Binding CanDiscardFile}"
-                    ToolTip.Tip="{DynamicResource Text.Diff.UndoFile}">
+                    ToolTip.Tip="{DynamicResource Text.FileCM.Discard}">
               <Grid Width="12" Height="12" Margin="0,6,0,0">
                 <Path Stretch="Uniform" Data="{StaticResource Icons.File.Empty}"/>
                 <Path Width="6" Height="6"

@@ -16,6 +16,25 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        private MenuItem CreateDiscardMenuItem(ViewModels.RevisionCompare vm, ViewModels.ChangeSelection selection)
+        {
+            if (!vm.CanDiscardChanges)
+                return null;
+
+            var discard = new MenuItem();
+            discard.Header = selection.Count == 1
+                ? App.Text("FileCM.Discard")
+                : App.Text("FileCM.DiscardMulti", selection.Count);
+            discard.Icon = this.CreateMenuIcon("Icons.Undo");
+            discard.Click += (_, e) =>
+            {
+                vm.DiscardChanges(selection.Changes);
+                e.Handled = true;
+            };
+
+            return discard;
+        }
+
         private void OnChangeContextRequested(object sender, ContextRequestedEventArgs e)
         {
             if (DataContext is ViewModels.RevisionCompare { ChangeSelection: { Count: > 0 } selection } vm)
@@ -92,6 +111,13 @@ namespace SourceGit.Views
                     if (menu.Items.Count > 0)
                         menu.Items.Add(new MenuItem() { Header = "-" });
 
+                    var discard = CreateDiscardMenuItem(vm, selection);
+                    if (discard != null)
+                    {
+                        menu.Items.Add(discard);
+                        menu.Items.Add(new MenuItem() { Header = "-" });
+                    }
+
                     var resetToLeft = new MenuItem();
                     resetToLeft.Header = App.Text("ChangeCM.ResetFileTo", vm.LeftSideDesc);
                     resetToLeft.Icon = this.CreateMenuIcon("Icons.File.Checkout");
@@ -155,6 +181,13 @@ namespace SourceGit.Views
                         };
 
                         menu.Items.Add(explore);
+                        menu.Items.Add(new MenuItem() { Header = "-" });
+                    }
+
+                    var discard = CreateDiscardMenuItem(vm, selection);
+                    if (discard != null)
+                    {
+                        menu.Items.Add(discard);
                         menu.Items.Add(new MenuItem() { Header = "-" });
                     }
 

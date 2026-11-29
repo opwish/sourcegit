@@ -61,7 +61,13 @@ namespace SourceGit.ViewModels
 
         public bool CanDiscardFile => CanUndo && _discardFile != null;
 
+        public bool CanStageSelectedLines => CanUndo && IsTextDiff;
+
+        public bool CanUnstageSelectedLines => _option.IsLocalChange && !_option.IsUnstaged && IsTextDiff;
+
         public bool CanDiscardSelectedLines => CanUndo && IsTextDiff;
+
+        public bool CanShowLocalActions => CanDiscardFile || CanStageSelectedLines;
 
         public DiffContext(string repo, Models.DiffOption option, DiffContext previous = null,
             Models.Change change = null, Action<Models.Change> discardFile = null)

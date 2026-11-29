@@ -53,6 +53,11 @@ namespace SourceGit.ViewModels
             get => _startPoint != null && _endPoint != null;
         }
 
+        public bool CanDiscardChanges
+        {
+            get => _endPoint is Models.Null;
+        }
+
         public int TotalChanges
         {
             get => _totalChanges;
@@ -143,7 +148,13 @@ namespace SourceGit.ViewModels
         private void DiscardFile(Models.Change change)
         {
             if (change != null)
-                _repo.WorkingCopy.Discard(new List<Models.Change> { change }, null);
+                DiscardChanges(new List<Models.Change> { change });
+        }
+
+        public void DiscardChanges(List<Models.Change> changes)
+        {
+            if (CanDiscardChanges && changes is { Count: > 0 } && _repo.CanCreatePopup())
+                _repo.ShowPopup(new Discard(_repo, changes, null));
         }
 
         public void NavigateTo(string commitSHA)
